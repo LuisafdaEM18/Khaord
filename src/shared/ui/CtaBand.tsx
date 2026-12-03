@@ -1,0 +1,12 @@
+export function CtaBand() {
+  return (
+    <section className="cta-band">
+      <div className="wrap">
+        <h2>Empieza con una frase suelta</h2>
+        <a className="btn btn--primary" href="#registro">
+          Crear cuenta gratis <span className="arr" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  )
+}
