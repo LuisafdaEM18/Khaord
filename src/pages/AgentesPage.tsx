@@ -8,7 +8,6 @@ export function AgentesPage({ hidden }: { hidden: boolean }) {
     <div className="view" data-view="agentes" hidden={hidden}>
       <SiteNav current="agentes" />
       <main className="page">
-        <h1 className="sr-only">Cinco agentes, una sola app</h1>
         <AgentOrbitalCarousel />
         <CtaBand />
       </main>
