@@ -42,7 +42,7 @@ p{margin:0}
 
 /* nav */
 header.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-header.nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:24px}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:24px;max-width:none;padding:0 clamp(16px,2vw,28px)}
 .mark{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:125%;letter-spacing:.02em;font-size:1.05rem;color:var(--ink);text-decoration:none}
 .mark img{width:44px;height:44px;margin:-8px -4px -8px -8px}
 .nav-links{display:flex;gap:28px;align-items:center;font-size:.95rem}
