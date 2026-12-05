@@ -118,6 +118,8 @@ export const AGENTS: Agent[] = [
 ]
 
 const AUTOPLAY_MS = 5000
+/** Same type as the KHAORD wordmark in the nav (.mark in khaord.css): Archivo 800, 125% wide. */
+const BRAND_TYPE = "font-extrabold [font-stretch:125%] tracking-[0.02em]"
 const SPRING = { type: "spring", stiffness: 180, damping: 22, mass: 1 } as const
 
 type Slot = { x: number; y: number; scale: number; opacity: number; zIndex: number }
@@ -244,7 +246,7 @@ export function AgentOrbitalCarousel({ agents = AGENTS }: { agents?: Agent[] }) 
   const frame = Math.round(narrow ? stageWidth * 0.62 : Math.min(400, stageWidth * 0.29))
   const stageHeight = Math.round(frame * 0.8 + 56)
   // Far planets sit just inside the arrows: half the stage, minus the arrow lane, minus their body radius.
-  const reach = narrow ? stageWidth * 0.55 : stageWidth / 2 - 72 - frame * 0.58 * 0.3
+  const reach = narrow ? stageWidth * 0.55 : stageWidth / 2 - 72 - frame * 0.58 * 0.42
   const transition = reduceMotion ? { duration: 0 } : SPRING
 
   return (
@@ -273,11 +275,7 @@ export function AgentOrbitalCarousel({ agents = AGENTS }: { agents?: Agent[] }) 
 
       {/* Heading */}
       <header className="flex flex-col items-center text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-white/5 px-4 py-1.5 text-sm text-purple-200 backdrop-blur-md">
-          <SparkleIcon />
-          Agentes KHAORD
-        </span>
-        <h1 className="mt-5 text-white">
+        <h1 className="text-white">
           Cinco agentes,
           <br />
           <span className="bg-linear-to-r from-purple-400 via-violet-300 to-fuchsia-300 bg-clip-text text-transparent">
@@ -290,7 +288,7 @@ export function AgentOrbitalCarousel({ agents = AGENTS }: { agents?: Agent[] }) 
       </header>
 
       {/* Planets */}
-      <div ref={stageRef} className="relative mt-4 w-full max-w-[1500px]" style={{ height: stageHeight }}>
+      <div ref={stageRef} className="relative mt-10 w-full max-w-[1500px]" style={{ height: stageHeight }}>
         <motion.div
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
@@ -376,8 +374,10 @@ export function AgentOrbitalCarousel({ agents = AGENTS }: { agents?: Agent[] }) 
                   <span
                     className={
                       isActive
-                        ? "text-base font-semibold text-white sm:text-lg"
-                        : "text-sm font-medium text-zinc-300 sm:text-base"
+                        ? `${BRAND_TYPE} text-base text-white sm:text-lg`
+                        : Math.abs(off) === 1
+                          ? `${BRAND_TYPE} text-sm text-zinc-300 sm:text-base`
+                          : `${BRAND_TYPE} text-xs text-zinc-400 sm:text-sm`
                     }
                   >
                     {a.name}
@@ -417,7 +417,7 @@ export function AgentOrbitalCarousel({ agents = AGENTS }: { agents?: Agent[] }) 
               </span>
               <div className="min-w-0 text-left">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-lg font-semibold text-white">{agent.name}</span>
+                  <span className={`${BRAND_TYPE} text-lg text-white`}>{agent.name}</span>
                   <span className="font-mono text-xs text-zinc-500">
                     {agent.id} · {agent.role}
                   </span>
@@ -522,14 +522,6 @@ function PlanetPlaceholder({ agent }: { agent: Agent }) {
       />
       <span className="relative font-mono text-sm font-bold tracking-widest text-white/80">{agent.id}</span>
     </div>
-  )
-}
-
-function SparkleIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 2c.4 4.6 2.9 7.6 8 8.5v1c-5.1.9-7.6 3.9-8 8.5h-1c-.4-4.6-2.9-7.6-8-8.5v-1c5.1-.9 7.6-3.9 8-8.5z" />
-    </svg>
   )
 }
 
