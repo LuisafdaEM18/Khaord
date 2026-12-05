@@ -1,0 +1,4 @@
+/* Tailwind without its preflight reset, so khaord.css keeps control of the base styles. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
