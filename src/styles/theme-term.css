@@ -1,0 +1,42 @@
+/* Terminal theme for Inicio and Agentes: cool near-black, faint grid, teal action colour, cyan for work in progress.
+   Every override is scoped to .theme-term, so the other pages keep the base theme from khaord.css. */
+.nav-brand{display:flex;align-items:center;gap:14px}
+.theme-term{color-scheme:dark;
+  --bg:#090c0e; --surface:#0d1114; --surface-2:#11161a; --ink:#e8eef0; --muted:#8b989f; --line:#1c2429; --line-2:#26313a;
+  --accent:#22c7a5; --accent-2:#2fd8b6; --accent-ink:#04231d; --glow:#22c7a5; --halo:#5eead4;
+  --cyan:#22d3ee; --ok:#34d399; --queue:#a78bfa; --idle:#5b6870;
+  --r:8px;
+  background-color:var(--bg);color:var(--ink);
+  background-image:linear-gradient(rgb(255 255 255 / .028) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255 / .028) 1px,transparent 1px);
+  background-size:56px 56px}
+.theme-term header.nav{background:var(--bg);border-bottom-color:var(--line)}
+.theme-term .nav-links{gap:24px;color:#c4cdd1}
+.theme-term .nav-links a[aria-current="page"]{color:var(--ink)}
+.theme-term .mark{font-stretch:125%}
+.theme-term .mark img{mix-blend-mode:screen}
+.nav-version{font-family:var(--mono);font-size:.72rem;color:var(--muted);padding:3px 9px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface)}
+.theme-term .btn{font-stretch:100%;font-weight:500}
+.theme-term .btn--primary{background:linear-gradient(180deg,#2fd8b6,#1fb897);color:var(--accent-ink);box-shadow:0 0 0 1px rgb(94 234 212 / .35),0 8px 30px -8px rgb(34 199 165 / .7)}
+.theme-term .btn--primary:hover{background:linear-gradient(180deg,#45e3c3,#25c3a1)}
+.theme-term .btn--line{border:1px solid var(--line-2);background:var(--surface);color:var(--ink)}
+.theme-term .btn--line:hover{border-color:#3a4752}
+.btn-ico{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.theme-term .hero::before{background:radial-gradient(40% 50% at 75% 45%,rgb(34 199 165 / .07),transparent 70%)}
+.theme-term .hero .wrap{max-width:1320px;grid-template-columns:minmax(0,5fr) minmax(0,6.4fr);gap:72px}
+.theme-term h1{font-stretch:100%;font-weight:700;letter-spacing:-.035em;font-size:clamp(2.8rem,4.6vw,4.3rem);line-height:1.02}
+.theme-term .hero .lede{max-width:44ch;font-size:1.1rem;color:var(--muted);margin:22px 0 30px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.tbadge{display:inline-flex;align-items:center;gap:0;margin-bottom:24px;font-family:var(--mono);font-size:.78rem;letter-spacing:.02em;color:var(--halo)}
+.tbadge>span:first-child{padding:5px 12px;border:1px solid rgb(94 234 212 / .35);border-radius:999px;background:rgb(34 199 165 / .06)}
+.tbadge-trail{position:relative;width:44px;height:1px;margin-left:14px;background:linear-gradient(90deg,var(--halo),transparent)}
+.tbadge-trail::before{content:"";position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--halo);box-shadow:0 0 10px var(--halo)}
+.tfacts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:30px 0 0;padding:0;list-style:none;font-size:.9rem;color:var(--muted)}
+.tfacts li{display:flex;align-items:center;gap:9px}
+.tfacts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.theme-term .decode .x{color:var(--halo);text-shadow:0 0 18px rgb(34 199 165 / .6)}
+.theme-term footer{background:transparent}
+
+/* Side by side only while the window has room for the four cards in a row; stacked below that. */
+@media (max-width:1180px){.theme-term .hero .wrap{grid-template-columns:minmax(0,1fr);gap:48px}.theme-term .hero .lede{max-width:56ch}}
+@media (max-width:700px){.nav-version{display:none}}

@@ -1,9 +1,9 @@
 import { useEffect } from "react"
-import { AgentFlow } from "../features/requirements/AgentFlow"
+import { OrchestratorTerminal } from "../features/requirements/OrchestratorTerminal"
 import { CtaBand } from "../shared/ui/CtaBand"
-import { Orbits } from "../shared/ui/Orbits"
 import { SiteFooter } from "../shared/ui/SiteFooter"
 import { SiteNav } from "../shared/ui/SiteNav"
+import "../styles/theme-term.css"
 
 const FINAL = "Caos → creación"
 const GLYPHS = "#%&*+=?/<>[]{}01"
@@ -50,33 +50,42 @@ export function InicioPage({ hidden }: { hidden: boolean }) {
   }, [])
 
   return (
-    <div className="view" data-view="inicio" hidden={hidden}>
-      <SiteNav current="inicio" />
+    <div className="view theme-term" data-view="inicio" hidden={hidden}>
+      <SiteNav current="inicio" variant="term" />
       <main>
         <section className="hero" aria-labelledby="h1">
-          <Orbits />
           <div className="wrap" data-enter="">
             <div>
+              <p className="tbadge">
+                <span>[!] KHAORD AGENT ORCHESTRATOR v1.0.0</span>
+                <span className="tbadge-trail" aria-hidden="true" />
+              </p>
               <h1 id="h1" tabIndex={-1}>
-                Tu app web, armada por <span className="glow">agentes de IA</span>
+                Tu app web, armada por agentes de IA.
               </h1>
               <p className="lede">
-                Escribe la idea en una frase. Un equipo de agentes pregunta lo que falta, fija los requisitos y te los deja
-                aprobar.
+                Define tu idea en lenguaje natural. Un equipo de agentes autónomos investiga, diseña la arquitectura, escribe
+                código y despliega tu aplicación en segundos.
               </p>
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <div className="hero-ctas">
                 <a className="btn btn--primary" href="#registro">
                   Crear mi primer proyecto <span className="arr" aria-hidden="true">→</span>
                 </a>
                 <a className="btn btn--line" href="#agentes">
-                  Conocer a los agentes
+                  <svg className="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 3v5h5M9 13h6M9 17h6" />
+                  </svg>
+                  Ver documentación terminal
                 </a>
               </div>
-              <p className="fact">
-                <b>Modelos locales con Ollama.</b> Tus ideas se procesan en tu servidor.
-              </p>
+              <ul className="tfacts">
+                <li>100% Local con Ollama o Cloud</li>
+                <li>Orquestación asíncrona</li>
+                <li>Git-native</li>
+              </ul>
             </div>
-            <AgentFlow />
+            <OrchestratorTerminal />
           </div>
         </section>
 
