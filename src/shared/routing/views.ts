@@ -1,6 +1,6 @@
 export const VIEWS = [
   "inicio",
-  "agentes",
+  "como-funciona",
   "login",
   "registro",
   "recuperar",
@@ -13,7 +13,7 @@ export type ViewId = (typeof VIEWS)[number]
 
 export const VIEW_TITLES: Record<ViewId, string> = {
   inicio: "Inicio · KHAORD",
-  agentes: "Agentes · KHAORD",
+  "como-funciona": "Cómo funciona · KHAORD",
   login: "Iniciar sesión · KHAORD",
   registro: "Crear cuenta · KHAORD",
   recuperar: "Recuperar contraseña · KHAORD",
@@ -22,8 +22,13 @@ export const VIEW_TITLES: Record<ViewId, string> = {
   proyecto: "Torneos de pádel · KHAORD",
 }
 
+/** Old addresses that now live elsewhere: the agents page became the home. */
+const ALIASES: Record<string, ViewId> = { agentes: "inicio" }
+
+/** The view is the first segment of the hash; the rest (e.g. `#inicio/requisitos`) belongs to the page. */
 export function viewFromHash(hash: string): ViewId {
-  const name = hash.replace(/^#/, "") || "inicio"
+  const name = hash.replace(/^#/, "").split("/")[0] || "inicio"
+  if (name in ALIASES) return ALIASES[name]
   return (VIEWS as readonly string[]).includes(name) ? (name as ViewId) : "inicio"
 }
 

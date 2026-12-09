@@ -1,0 +1,8 @@
+/* Home: short intro above the agents deck. Tokens come from theme-term.css. */
+.home-intro{display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px var(--pad) 0!important}
+.home-intro h1{max-width:18ch;text-wrap:balance}
+.home-lede{max-width:52ch;margin:20px 0 28px;font-size:1.1rem;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.home-intro .hero-ctas{justify-content:center}
+/* Under the intro the deck no longer needs to fill a whole screen. */
+.page>.home-intro+.deck{min-height:auto;padding:24px 0 56px}
+@media (max-width:720px){.home-intro{padding-top:40px!important}.home-lede{font-size:1rem}}

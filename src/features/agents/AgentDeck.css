@@ -1,8 +1,6 @@
 /* Agents card deck. Uses the tokens from theme-term.css. */
 .deck{display:flex;flex-direction:column;align-items:center;min-height:calc(100svh - 68px);padding:56px 0 40px;overflow:hidden}
 .deck-head{text-align:center;padding:0 var(--pad)}
-.tbadge--center{margin-bottom:0}
-.tbadge--center>span:first-child{text-transform:uppercase;letter-spacing:.06em}
 
 .deck-stage{position:relative;width:100%;max-width:1320px;height:420px;margin-top:36px;perspective:1400px}
 .deck-track{position:absolute;left:50%;top:0;width:0;height:100%;transform-style:preserve-3d;touch-action:pan-y}
@@ -12,8 +10,7 @@
 .deck-id{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
 .is-front .deck-id{color:var(--cyan)}
 .deck-status{font-family:var(--font);font-size:.66rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:4px;border:1px solid var(--line-2);color:var(--muted);background:rgb(255 255 255 / .03)}
-.is-done .deck-status{color:var(--ok);border-color:rgb(52 211 153 / .35);background:rgb(52 211 153 / .08)}
-.is-running .deck-status{color:var(--cyan);border-color:rgb(34 211 238 / .4);background:rgb(34 211 238 / .08)}
+.is-available .deck-status{color:var(--ok);border-color:rgb(52 211 153 / .35);background:rgb(52 211 153 / .08)}
 .deck-art{display:block;width:100%;height:auto;margin:14px 0 10px;color:#97a3aa}
 .is-front .deck-art{color:var(--cyan);filter:drop-shadow(0 0 4px rgb(34 211 238 / .55))}
 .deck-name{font-size:1.2rem;font-stretch:100%;font-weight:600;letter-spacing:-.01em;text-align:center}
@@ -24,7 +21,7 @@
 .deck-log{margin-top:14px;padding:10px 0 0;border-top:1px solid rgb(34 211 238 / .18);font-family:var(--mono);font-size:.72rem;line-height:1.7;color:#c9d2d6}
 .deck-log p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .deck-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
-.deck-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;border:1px solid var(--line-2);background:rgb(255 255 255 / .05);color:var(--ink);font-size:.78rem;font-weight:500;text-decoration:none;transition:border-color var(--fast) var(--ease),background-color var(--fast) var(--ease)}
+.deck-btn{cursor:pointer;font-family:var(--font);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;border:1px solid var(--line-2);background:rgb(255 255 255 / .05);color:var(--ink);font-size:.78rem;font-weight:500;text-decoration:none;transition:border-color var(--fast) var(--ease),background-color var(--fast) var(--ease)}
 .deck-btn:hover{border-color:rgb(34 211 238 / .6);background:rgb(34 211 238 / .08)}
 .deck-model{white-space:nowrap;font-size:.68rem;color:var(--muted);padding:5px 7px;border:1px solid var(--line-2);border-radius:6px}
 .deck-hit{position:absolute;inset:0;border:0;background:transparent;border-radius:12px;cursor:pointer}
@@ -42,7 +39,6 @@
 .deck-dots span{width:6px;height:6px;border-radius:999px;background:#3a4750;transition:width var(--mid) var(--ease),background-color var(--mid) var(--ease)}
 .deck-dots button[aria-current="true"]{width:30px}
 .deck-dots button[aria-current="true"] span{width:24px;background:var(--cyan);box-shadow:0 0 8px rgb(34 211 238 / .6)}
-.deck-foot{margin-top:18px;font-family:var(--mono);font-size:.76rem;color:var(--muted);text-align:center;padding:0 var(--pad)}
 @media (max-width:720px){.deck-stage{height:440px}.deck-arrow{top:auto;bottom:-6px;transform:none}.deck-arrow:active{transform:scale(.96)}}
 /* Without the title the deck fills the first screen and sits in its middle. */
 .page>.deck{min-height:calc(100svh - 68px);padding:28px 0;justify-content:center}
