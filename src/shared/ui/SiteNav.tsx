@@ -1,7 +1,7 @@
 import { Mark } from "./Mark"
 
-/** `term` is the terminal-style Inicio: adds the version tag and the Documentación and Precios links. */
-export function SiteNav({ current, variant }: { current: "inicio" | "agentes"; variant?: "term" }) {
+/** `term` is the terminal theme used on Inicio and Cómo funciona: adds the version tag. */
+export function SiteNav({ current, variant }: { current: "inicio" | "como-funciona"; variant?: "term" }) {
   const term = variant === "term"
   return (
     <header className="nav">
@@ -14,20 +14,9 @@ export function SiteNav({ current, variant }: { current: "inicio" | "agentes"; v
           <a className="link" href="#inicio" aria-current={current === "inicio" ? "page" : undefined}>
             Inicio
           </a>
-          <a className="link" href="#agentes" aria-current={current === "agentes" ? "page" : undefined}>
-            Agentes
+          <a className="link" href="#como-funciona" aria-current={current === "como-funciona" ? "page" : undefined}>
+            Cómo funciona
           </a>
-          {term && (
-            <>
-              {/* Placeholders until these pages exist */}
-              <a className="link" href="#inicio">
-                Documentación
-              </a>
-              <a className="link" href="#inicio">
-                Precios
-              </a>
-            </>
-          )}
           <a className="btn btn--line btn--small" href="#login">
             Iniciar sesión
           </a>

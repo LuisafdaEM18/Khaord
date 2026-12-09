@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { AgentesPage } from "./pages/AgentesPage"
+import { ComoFuncionaPage } from "./pages/ComoFuncionaPage"
 import { InicioPage } from "./pages/InicioPage"
 import { LoginPage } from "./pages/LoginPage"
 import { NuevoProyectoPage } from "./pages/NuevoProyectoPage"
@@ -33,7 +33,7 @@ export function App() {
   return (
     <>
       <InicioPage hidden={view !== "inicio"} />
-      <AgentesPage hidden={view !== "agentes"} />
+      <ComoFuncionaPage hidden={view !== "como-funciona"} />
       <LoginPage hidden={view !== "login"} />
       <RegistroPage hidden={view !== "registro"} />
       <RecuperarPage hidden={view !== "recuperar"} />
