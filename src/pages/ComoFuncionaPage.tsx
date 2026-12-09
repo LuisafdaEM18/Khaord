@@ -1,14 +1,16 @@
 import { useEffect } from "react"
-import { OrchestratorTerminal } from "../features/requirements/OrchestratorTerminal"
+import { StageCards } from "../features/how-it-works/StageCards"
+import { StepsTimeline } from "../features/how-it-works/StepsTimeline"
 import { CtaBand } from "../shared/ui/CtaBand"
 import { SiteFooter } from "../shared/ui/SiteFooter"
 import { SiteNav } from "../shared/ui/SiteNav"
 import "../styles/theme-term.css"
+import "../styles/como-funciona.css"
 
 const FINAL = "Caos → creación"
 const GLYPHS = "#%&*+=?/<>[]{}01"
 
-/** How KHAORD works: the orchestrator terminal, then the "Caos → creación" decode moment. */
+/** How KHAORD works: the four steps, one example project stage by stage, then the "Caos → creación" moment. */
 export function ComoFuncionaPage({ hidden }: { hidden: boolean }) {
   useEffect(() => {
     const dec = document.getElementById("dec")
@@ -82,7 +84,23 @@ export function ComoFuncionaPage({ hidden }: { hidden: boolean }) {
                 <li>Git-native</li>
               </ul>
             </div>
-            <OrchestratorTerminal />
+            <StepsTimeline />
+          </div>
+        </section>
+
+        <section className="how-stages" aria-labelledby="h-stages">
+          <div className="wrap">
+            <header className="how-stages-head">
+              <p className="tbadge">
+                <span>[!] Ejemplo: torneos de pádel</span>
+                <span className="tbadge-trail" aria-hidden="true" />
+              </p>
+              <h2 id="h-stages">Así se ve tu idea en cada etapa.</h2>
+              <p className="how-stages-lede">
+                Escribes tu idea en lenguaje natural y los agentes la convierten en software, validando cada paso contigo.
+              </p>
+            </header>
+            <StageCards />
           </div>
         </section>
 
