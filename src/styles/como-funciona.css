@@ -1,0 +1,6 @@
+/* "Cómo funciona": section around the stage cards. Tokens come from theme-term.css. */
+.how-stages{min-height:auto!important;padding:24px 0 112px!important}
+.how-stages .wrap{max-width:1320px;width:100%}
+.how-stages-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:40px}
+.how-stages-head h2{max-width:20ch;font-stretch:100%;letter-spacing:-.03em;font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.04}
+.how-stages-lede{max-width:54ch;margin-top:16px;font-size:1.05rem;line-height:1.55;color:var(--muted);text-wrap:pretty}
