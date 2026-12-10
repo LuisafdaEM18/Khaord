@@ -218,7 +218,7 @@ footer .big{font-size:clamp(3rem,10vw,8rem);font-weight:800;font-stretch:125%;le
 
 /* auth pages: form on the left, the logo in orbit on the right */
 .auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100svh}
-.auth-form{display:flex;flex-direction:column;justify-content:center;padding:48px clamp(24px,7vw,112px)}
+.auth-form{display:flex;flex-direction:column;justify-content:safe center;padding:48px clamp(24px,7vw,112px)}
 .auth-form .mark{margin-bottom:56px}
 .auth-form h1{font-size:clamp(2.2rem,3.4vw,3rem);margin-bottom:10px}
 .auth-form form{margin-top:32px;max-width:420px;display:grid;gap:4px}
@@ -226,7 +226,26 @@ footer .big{font-size:clamp(3rem,10vw,8rem);font-weight:800;font-stretch:125%;le
 .auth-form .field input{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .auth-form .field input:focus{border-color:var(--glow);outline:none;box-shadow:var(--glow-shadow)}
 .auth-form .field .h{color:var(--muted)}
+.auth-form .field .e{color:#ff8da1}
 .auth-form .btn--primary{width:100%;justify-content:center;margin-top:8px}
+.auth-form .btn:disabled{opacity:.4;cursor:not-allowed}
+.auth-form .btn:disabled:hover,.auth-form .btn:disabled:active{transform:none}
+.auth-form .btn:disabled:hover .arr{transform:none}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.field-head label{margin-bottom:6px}
+.pw-toggle{background:none;border:0;padding:0;color:var(--halo);font:600 .82rem var(--font);cursor:pointer}
+.pw-toggle:hover{color:var(--ink)}
+.pw-rules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;animation:auth-in var(--fast) var(--ease) both}
+.pw-rules li{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);transition:color var(--fast) var(--ease)}
+.pw-rules li::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;transition:background-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+.pw-rules li.is-met{color:var(--ok)}
+.pw-rules li.is-met::before{box-shadow:0 0 8px var(--ok)}
+.auth-pane{animation:auth-in var(--fast) var(--ease) both}
+@keyframes auth-in{from{opacity:0}to{opacity:1}}
+.auth-decode{position:relative;display:block}
+.auth-decode.is-on .auth-decode-real{color:transparent}
+.auth-decode-face{position:absolute;inset:0;pointer-events:none}
+.auth-decode .x{color:var(--halo)}
 .auth-form .switch{margin-top:24px;color:var(--muted);font-size:.95rem}
 .auth-form .switch a{color:var(--halo)}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.88rem;margin:4px 0 8px}

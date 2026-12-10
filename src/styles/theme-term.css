@@ -18,6 +18,8 @@
 .theme-term .btn{font-stretch:100%;font-weight:500}
 .theme-term .btn--primary{background:linear-gradient(180deg,#2fd8b6,#1fb897);color:var(--accent-ink);box-shadow:0 0 0 1px rgb(94 234 212 / .35),0 8px 30px -8px rgb(34 199 165 / .7)}
 .theme-term .btn--primary:hover{background:linear-gradient(180deg,#45e3c3,#25c3a1)}
+.theme-term .auth-form .btn--primary:disabled,
+.theme-term .auth-form .btn--primary:disabled:hover{background:linear-gradient(180deg,#2fd8b6,#1fb897);box-shadow:none}
 .theme-term .btn--line{border:1px solid var(--line-2);background:var(--surface);color:var(--ink)}
 .theme-term .btn--line:hover{border-color:#3a4752}
 .btn-ico{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -36,6 +38,9 @@
 .tfacts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .theme-term .decode .x{color:var(--halo);text-shadow:0 0 18px rgb(34 199 165 / .6)}
 .theme-term footer{background:transparent}
+.theme-term.auth{min-height:100svh}
+.theme-term .auth-form h1{font-size:clamp(2.2rem,3.4vw,3rem);font-stretch:112%;letter-spacing:-.025em;line-height:.98}
+.theme-term .auth-art{background:radial-gradient(55% 55% at 50% 42%,rgb(34 199 165 / .14),transparent 68%),var(--bg);border-left-color:var(--line)}
 
 /* Side by side only while the window has room for the four cards in a row; stacked below that. */
 @media (max-width:1180px){.theme-term .hero .wrap{grid-template-columns:minmax(0,1fr);gap:48px}.theme-term .hero .lede{max-width:56ch}}

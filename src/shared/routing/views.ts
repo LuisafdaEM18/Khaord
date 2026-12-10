@@ -35,3 +35,16 @@ export function viewFromHash(hash: string): ViewId {
 export function goTo(view: ViewId) {
   location.hash = view
 }
+
+/** In-app trail, so Volver walks back through the views instead of bouncing between the last two. */
+const trail: ViewId[] = [viewFromHash(location.hash)]
+
+export function noteView(next: ViewId) {
+  if (trail[trail.length - 1] === next) return
+  if (trail[trail.length - 2] === next) trail.pop()
+  else trail.push(next)
+}
+
+export function backView(): ViewId {
+  return trail[trail.length - 2] ?? "inicio"
+}
