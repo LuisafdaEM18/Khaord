@@ -5,9 +5,14 @@ import { AuthScreens } from "./features/auth/AuthScreens"
 import { NuevoProyectoPage } from "./pages/NuevoProyectoPage"
 import { ProyectoPage } from "./pages/ProyectoPage"
 import { ProyectosPage } from "./pages/ProyectosPage"
+import { useSession } from "./shared/api/session"
 import { backView, noteView, VIEW_TITLES, viewFromHash, type ViewId } from "./shared/routing/views"
 
+/** Pages that need a signed-in user; without a session they send you to log in. */
+const PRIVATE = new Set<ViewId>(["proyectos", "nuevo-proyecto", "proyecto"])
+
 export function App() {
+  const session = useSession()
   const [view, setView] = useState<ViewId>(() => viewFromHash(location.hash))
   const [backTo, setBackTo] = useState<ViewId>("inicio")
   const [tracked, setTracked] = useState(view)
@@ -22,6 +27,10 @@ export function App() {
     window.addEventListener("hashchange", onHash)
     return () => window.removeEventListener("hashchange", onHash)
   }, [])
+
+  useEffect(() => {
+    if (PRIVATE.has(view) && !session) location.replace("#login")
+  }, [view, session])
 
   useEffect(() => {
     document.title = VIEW_TITLES[view]
@@ -44,9 +53,9 @@ export function App() {
         backTo={backTo}
         hidden={view !== "login" && view !== "registro" && view !== "recuperar"}
       />
-      <ProyectosPage hidden={view !== "proyectos"} />
-      <NuevoProyectoPage hidden={view !== "nuevo-proyecto"} />
-      <ProyectoPage hidden={view !== "proyecto"} />
+      <ProyectosPage hidden={view !== "proyectos" || !session} />
+      <NuevoProyectoPage hidden={view !== "nuevo-proyecto" || !session} />
+      <ProyectoPage hidden={view !== "proyecto" || !session} />
     </>
   )
 }
