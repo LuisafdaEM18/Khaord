@@ -151,7 +151,7 @@ export function AgentFlow() {
             <circle className="pulse" r="4" id="d3" cx="500" cy="176" style={{ opacity: 0 }} />
           </svg>
           <div className="node core done" style={{ left: "50%", top: "32%" }} id="n0">
-            <img src="/logo.webp" alt="" />
+            <img src="/new_logo.webp" alt="" />
             Orquestador <span className="st">listo</span>
           </div>
           <div className="node busy" style={{ left: "16.6%", top: "85%" }} id="n1">
