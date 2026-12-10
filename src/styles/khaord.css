@@ -305,3 +305,6 @@ h1:focus{outline:none}
 
 
 [hidden]:not([hidden="until-found" i]){display:none !important}
+
+/* Error from the server under a form (wrong password, email already registered, no connection). */
+.form-error{margin:4px 0 12px;padding:10px 12px;border:1px solid rgb(255 141 161 / .35);border-radius:var(--r);background:rgb(255 141 161 / .08);color:#ffb3c1;font-size:.9rem;line-height:1.45}
