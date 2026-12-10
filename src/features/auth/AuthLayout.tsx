@@ -1,12 +1,24 @@
 import type { ReactNode } from "react"
+import type { ViewId } from "../../shared/routing/views"
 import { Mark } from "../../shared/ui/Mark"
 import { Orbits } from "../../shared/ui/Orbits"
 import "../../styles/theme-term.css"
 
-export function AuthLayout({ quote, children }: { quote: ReactNode; children: ReactNode }) {
+export function AuthLayout({
+  backTo,
+  quote,
+  children,
+}: {
+  backTo: ViewId
+  quote: ReactNode
+  children: ReactNode
+}) {
   return (
     <main className="auth theme-term">
       <div className="auth-form">
+        <a className="back" href={`#${backTo}`}>
+          ← Volver
+        </a>
         <Mark />
         {children}
       </div>

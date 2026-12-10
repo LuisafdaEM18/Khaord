@@ -9,9 +9,6 @@ export function RecuperarForm() {
 
   return (
     <form onSubmit={onSubmit}>
-      <a className="back" href="#login">
-        ← Volver a iniciar sesión
-      </a>
       <div className="field">
         <label htmlFor="recuperar-email">Correo</label>
         <input id="recuperar-email" type="email" autoComplete="email" required placeholder="tu@correo.com" />

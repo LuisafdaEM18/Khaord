@@ -34,7 +34,7 @@ function isAuthView(view: ViewId): view is AuthView {
 }
 
 /** Login, register, and recovery share one screen so the logo keeps spinning while the copy decodes. */
-export function AuthScreens({ view, hidden }: { view: ViewId; hidden: boolean }) {
+export function AuthScreens({ view, backTo, hidden }: { view: ViewId; backTo: ViewId; hidden: boolean }) {
   const mode: AuthView = isAuthView(view) ? view : "login"
   const copy = COPY[mode]
   const previous = useRef<AuthView | null>(null)
@@ -53,6 +53,7 @@ export function AuthScreens({ view, hidden }: { view: ViewId; hidden: boolean })
   return (
     <div className="view" data-view={mode} hidden={hidden}>
       <AuthLayout
+        backTo={backTo}
         quote={
           <>
             <b>

@@ -235,10 +235,11 @@ footer .big{font-size:clamp(3rem,10vw,8rem);font-weight:800;font-stretch:125%;le
 .field-head label{margin-bottom:6px}
 .pw-toggle{background:none;border:0;padding:0;color:var(--halo);font:600 .82rem var(--font);cursor:pointer}
 .pw-toggle:hover{color:var(--ink)}
-.pw-rules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
-.pw-rules li{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
-.pw-rules li::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pw-rules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;animation:auth-in var(--fast) var(--ease) both}
+.pw-rules li{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);transition:color var(--fast) var(--ease)}
+.pw-rules li::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;transition:background-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
 .pw-rules li.is-met{color:var(--ok)}
+.pw-rules li.is-met::before{box-shadow:0 0 8px var(--ok)}
 .auth-pane{animation:auth-in var(--fast) var(--ease) both}
 @keyframes auth-in{from{opacity:0}to{opacity:1}}
 .auth-decode{position:relative;display:block}

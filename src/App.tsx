@@ -5,10 +5,17 @@ import { AuthScreens } from "./features/auth/AuthScreens"
 import { NuevoProyectoPage } from "./pages/NuevoProyectoPage"
 import { ProyectoPage } from "./pages/ProyectoPage"
 import { ProyectosPage } from "./pages/ProyectosPage"
-import { VIEW_TITLES, viewFromHash, type ViewId } from "./shared/routing/views"
+import { backView, noteView, VIEW_TITLES, viewFromHash, type ViewId } from "./shared/routing/views"
 
 export function App() {
   const [view, setView] = useState<ViewId>(() => viewFromHash(location.hash))
+  const [backTo, setBackTo] = useState<ViewId>("inicio")
+  const [tracked, setTracked] = useState(view)
+  if (view !== tracked) {
+    noteView(view)
+    setTracked(view)
+    setBackTo(backView())
+  }
 
   useEffect(() => {
     const onHash = () => setView(viewFromHash(location.hash))
@@ -34,6 +41,7 @@ export function App() {
       <ComoFuncionaPage hidden={view !== "como-funciona"} />
       <AuthScreens
         view={view}
+        backTo={backTo}
         hidden={view !== "login" && view !== "registro" && view !== "recuperar"}
       />
       <ProyectosPage hidden={view !== "proyectos"} />

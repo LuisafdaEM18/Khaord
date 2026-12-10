@@ -9,6 +9,7 @@ export function RegistroForm() {
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [show, setShow] = useState(false)
+  const [rulesOpen, setRulesOpen] = useState(false)
   const [touched, setTouched] = useState({ name: false, email: false, confirm: false })
 
   const nameOk = name.trim().length > 0
@@ -17,8 +18,10 @@ export function RegistroForm() {
     length: password.length >= 8,
     letter: /\p{L}/u.test(password),
     number: /\d/.test(password),
+    special: /[^\p{L}\p{N}\s]/u.test(password),
   }
-  const passwordOk = rules.length && rules.letter && rules.number
+  const showRules = rulesOpen || password.length > 0
+  const passwordOk = rules.length && rules.letter && rules.number && rules.special
   const confirmOk = confirm.length > 0 && confirm === password
   const ready = nameOk && emailOk && passwordOk && confirmOk
 
@@ -107,14 +110,19 @@ export function RegistroForm() {
           autoComplete="new-password"
           required
           value={password}
-          aria-describedby="registro-pw-rules"
+          aria-describedby={showRules ? "registro-pw-rules" : undefined}
+          onFocus={() => setRulesOpen(true)}
+          onClick={() => setRulesOpen(true)}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <ul className="pw-rules" id="registro-pw-rules">
-          <li className={rules.length ? "is-met" : undefined}>8 caracteres o más</li>
-          <li className={rules.letter ? "is-met" : undefined}>Una letra</li>
-          <li className={rules.number ? "is-met" : undefined}>Un número</li>
-        </ul>
+        {showRules && (
+          <ul className="pw-rules" id="registro-pw-rules">
+            <li className={rules.length ? "is-met" : undefined}>8 caracteres o más</li>
+            <li className={rules.letter ? "is-met" : undefined}>Una letra</li>
+            <li className={rules.number ? "is-met" : undefined}>Un número</li>
+            <li className={rules.special ? "is-met" : undefined}>Un carácter especial</li>
+          </ul>
+        )}
       </div>
       <div className="field">
         <label htmlFor="registro-pw2">Confirmar contraseña</label>
