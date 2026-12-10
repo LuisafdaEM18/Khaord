@@ -1,6 +1,6 @@
 import type { FormEvent } from "react"
-import { useRef } from "react"
-import { goTo } from "../../shared/routing/views"
+import { useRef, useState } from "react"
+import { createProject } from "./api"
 
 const EXAMPLES = [
   {
@@ -19,10 +19,24 @@ const EXAMPLES = [
 
 export function NewProjectForm() {
   const ideaRef = useRef<HTMLTextAreaElement>(null)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState("")
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    goTo("proyecto")
+    const form = event.currentTarget
+    const data = new FormData(form)
+    setSending(true)
+    setError("")
+    try {
+      const project = await createProject(String(data.get("name")), String(data.get("idea")))
+      form.reset()
+      location.hash = `proyecto/${project.id}`
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "No pudimos crear el proyecto.")
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -38,11 +52,11 @@ export function NewProjectForm() {
         <form onSubmit={onSubmit} style={{ marginTop: 28 }}>
           <div className="field">
             <label htmlFor="pname">Nombre del proyecto</label>
-            <input id="pname" required placeholder="Torneos de pádel" />
+            <input id="pname" name="name" required maxLength={200} placeholder="Torneos de pádel" />
           </div>
           <div className="field">
             <label htmlFor="idea">Tu idea</label>
-            <textarea id="idea" ref={ideaRef} required placeholder="Quiero una app para…" />
+            <textarea id="idea" name="idea" ref={ideaRef} required placeholder="Quiero una app para…" />
           </div>
           <p className="muted" style={{ fontSize: ".88rem" }}>
             Ideas de ejemplo:
@@ -63,8 +77,13 @@ export function NewProjectForm() {
               </button>
             ))}
           </div>
-          <button className="btn btn--primary" type="submit">
-            Enviar a los agentes <span className="arr" aria-hidden="true">→</span>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="btn btn--primary" type="submit" disabled={sending} aria-busy={sending || undefined}>
+            {sending ? "Creando el proyecto…" : "Enviar a los agentes"} <span className="arr" aria-hidden="true">→</span>
           </button>
         </form>
       </div>

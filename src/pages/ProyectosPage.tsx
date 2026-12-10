@@ -5,7 +5,7 @@ export function ProyectosPage({ hidden }: { hidden: boolean }) {
   return (
     <div className="view" data-view="proyectos" hidden={hidden}>
       <AppShell current="proyectos">
-        <ProjectGrid />
+        <ProjectGrid shown={!hidden} />
       </AppShell>
     </div>
   )
