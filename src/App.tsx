@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react"
 import { ComoFuncionaPage } from "./pages/ComoFuncionaPage"
 import { InicioPage } from "./pages/InicioPage"
-import { LoginPage } from "./pages/LoginPage"
+import { AuthScreens } from "./features/auth/AuthScreens"
 import { NuevoProyectoPage } from "./pages/NuevoProyectoPage"
 import { ProyectoPage } from "./pages/ProyectoPage"
 import { ProyectosPage } from "./pages/ProyectosPage"
-import { RecuperarPage } from "./pages/RecuperarPage"
-import { RegistroPage } from "./pages/RegistroPage"
 import { VIEW_TITLES, viewFromHash, type ViewId } from "./shared/routing/views"
 
 export function App() {
@@ -34,9 +32,10 @@ export function App() {
     <>
       <InicioPage hidden={view !== "inicio"} />
       <ComoFuncionaPage hidden={view !== "como-funciona"} />
-      <LoginPage hidden={view !== "login"} />
-      <RegistroPage hidden={view !== "registro"} />
-      <RecuperarPage hidden={view !== "recuperar"} />
+      <AuthScreens
+        view={view}
+        hidden={view !== "login" && view !== "registro" && view !== "recuperar"}
+      />
       <ProyectosPage hidden={view !== "proyectos"} />
       <NuevoProyectoPage hidden={view !== "nuevo-proyecto"} />
       <ProyectoPage hidden={view !== "proyecto"} />
