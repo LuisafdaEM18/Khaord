@@ -45,9 +45,13 @@
 @media (hover:hover) and (pointer:fine){.agent-panel-nav:hover{border-color:rgb(34 211 238 / .5);background:rgb(34 211 238 / .06)}}
 .agent-panel-nav:active{transform:scale(.98)}
 
+/* Centered popup used on the in-app network. Motion supplies the centering translate. */
+.agent-panel.is-dialog{top:50%;left:50%;right:auto;bottom:auto;width:min(640px,calc(100vw - 32px));max-height:min(86svh,780px);border:1px solid var(--line-2);border-radius:16px;box-shadow:0 28px 80px -24px rgb(0 0 0 / .8)}
+
 /* Phones: bottom sheet. */
 @media (max-width:720px){
   .agent-panel{top:auto;left:0;width:100%;max-height:88svh;border-left:0;border-top:1px solid var(--line-2);border-radius:16px 16px 0 0;box-shadow:0 -24px 60px -20px rgb(0 0 0 / .7)}
   .agent-panel-io{grid-template-columns:1fr}
   .agent-panel-scroll{padding:22px 20px 28px}
+  .agent-panel.is-dialog{top:50%;left:50%;right:auto;bottom:auto;width:min(640px,calc(100vw - 24px));max-height:88svh;border-radius:16px;border-top:1px solid var(--line-2)}
 }

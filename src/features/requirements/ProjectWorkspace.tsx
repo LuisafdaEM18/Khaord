@@ -11,6 +11,15 @@ import {
   type RequirementSet,
   type RequirementsState,
 } from "./api"
+import {
+  answersWithModules,
+  ANSWER_LIMIT,
+  DEFAULT_MODULES,
+  modulesFeedback,
+  modulesOfferKey,
+} from "../projects/blueprint"
+import { ModuleBoard } from "../projects/ModuleBoard"
+import "../projects/Blueprint.css"
 import "./ProjectWorkspace.css"
 
 /** What the page knows about the project; the page loads it and passes it in. */
@@ -29,6 +38,8 @@ export function ProjectWorkspace({ project }: { project: WorkspaceProject }) {
   const [busy, setBusy] = useState("")
   const [failure, setFailure] = useState<Failure | null>(null)
   const [log, setLog] = useState<LogLine[]>([])
+  const [modules, setModules] = useState<string[]>(DEFAULT_MODULES)
+  const [offerModules, setOfferModules] = useState(false)
   const started = useRef<string | null>(null)
 
   const note = useCallback((text: string, tone: LogLine["tone"] = "") => {
@@ -59,7 +70,13 @@ export function ProjectWorkspace({ project }: { project: WorkspaceProject }) {
 
   const start = useCallback(() => {
     note("requisitos: leyendo la idea", "a")
-    void run("El agente de requisitos está leyendo tu idea…", () => startRequirements(project.id), start)
+    void (async () => {
+      const next = await run("El agente de requisitos está leyendo tu idea…", () => startRequirements(project.id), start)
+      if (next?.requirement_set && !next.questions) {
+        sessionStorage.setItem(modulesOfferKey(project.id), "1")
+        setOfferModules(true)
+      }
+    })()
   }, [project.id, run, note])
 
   // Load the current state; a project the agent never saw starts the analysis right away.
@@ -70,6 +87,8 @@ export function ProjectWorkspace({ project }: { project: WorkspaceProject }) {
       const current = await getRequirements(project.id)
       setState(current)
       setBusy("")
+      const pending = current.requirement_set && current.requirement_set.status !== "approved" && !current.questions
+      setOfferModules(Boolean(pending && sessionStorage.getItem(modulesOfferKey(project.id)) === "1"))
       if (!current.run && started.current !== project.id) {
         started.current = project.id
         note(`idea recibida (${project.idea.length} caracteres)`, "m")
@@ -162,14 +181,72 @@ export function ProjectWorkspace({ project }: { project: WorkspaceProject }) {
               <Questions
                 key={questions.join("|")}
                 questions={questions}
+                modules={modules}
+                onToggleModule={(id) =>
+                  setModules((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
+                }
                 onSubmit={(answers) => {
                   const runId = state.run!.id
-                  note("respuestas enviadas", "m")
+                  sessionStorage.removeItem(modulesOfferKey(project.id))
+                  setOfferModules(false)
+                  note(`respuestas enviadas · ${modules.length} módulos`, "m")
                   const send = () =>
-                    void run("El agente está leyendo tus respuestas…", () => answerQuestions(runId, answers), send)
+                    void run(
+                      "El agente está leyendo tus respuestas…",
+                      () => answerQuestions(runId, answersWithModules(answers, modules)),
+                      send,
+                    )
                   send()
                 }}
               />
+            )}
+
+            {!busy && offerModules && set && set.status !== "superseded" && !approved && (
+              <div className="bp-offer">
+                <p className="muted ws-lead">
+                  El agente pasó al borrador sin preguntas. Marca los módulos y pide una versión nueva, o sigue con este.
+                </p>
+                <ModuleBoard
+                  selected={modules}
+                  onToggle={(id) =>
+                    setModules((current) =>
+                      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+                    )
+                  }
+                />
+                <div className="bp-foot">
+                  <button
+                    className="btn btn--line btn--small"
+                    type="button"
+                    onClick={() => {
+                      sessionStorage.removeItem(modulesOfferKey(project.id))
+                      setOfferModules(false)
+                    }}
+                  >
+                    Seguir con este borrador
+                  </button>
+                  <button
+                    className="btn bp-send btn--small"
+                    type="button"
+                    onClick={() => {
+                      const redo = () =>
+                        void run(
+                          "El agente está redactando con tus módulos…",
+                          () => rejectRequirements(set.id, modulesFeedback(modules)),
+                          redo,
+                        ).then((next) => {
+                          if (!next) return
+                          sessionStorage.removeItem(modulesOfferKey(project.id))
+                          setOfferModules(false)
+                        })
+                      note("módulos enviados: pidiendo una versión nueva", "m")
+                      redo()
+                    }}
+                  >
+                    Rehacer con estos módulos
+                  </button>
+                </div>
+              </div>
             )}
 
             {!busy && set && set.status !== "superseded" && (
@@ -224,7 +301,17 @@ function describe(state: RequirementsState, note: (text: string, tone?: LogLine[
   }
 }
 
-function Questions({ questions, onSubmit }: { questions: string[]; onSubmit: (answers: string[]) => void }) {
+function Questions({
+  questions,
+  modules,
+  onToggleModule,
+  onSubmit,
+}: {
+  questions: string[]
+  modules: readonly string[]
+  onToggleModule: (id: string) => void
+  onSubmit: (answers: string[]) => void
+}) {
   const [answers, setAnswers] = useState(() => questions.map(() => ""))
   const ready = answers.every((a) => a.trim())
   const first = useRef<HTMLTextAreaElement>(null)
@@ -243,7 +330,7 @@ function Questions({ questions, onSubmit }: { questions: string[]; onSubmit: (an
   return (
     <form className="ws-questions" onSubmit={submit}>
       <p className="muted ws-lead">
-        El agente de requisitos necesita algunos datos antes de redactar. Responde con tus palabras.
+        El agente de requisitos necesita algunos datos antes de redactar. Responde con tus palabras y, debajo, marca los módulos.
       </p>
       {questions.map((question, i) => (
         <div className="q" key={question}>
@@ -259,11 +346,13 @@ function Questions({ questions, onSubmit }: { questions: string[]; onSubmit: (an
             className="input ws-answer"
             rows={2}
             required
+            maxLength={ANSWER_LIMIT}
             value={answers[i]}
             onChange={(event) => setAnswers((all) => all.map((a, j) => (j === i ? event.target.value : a)))}
           />
         </div>
       ))}
+      <ModuleBoard selected={modules} onToggle={onToggleModule} />
       <button className="btn btn--primary" type="submit" disabled={!ready}>
         Enviar respuestas <span className="arr" aria-hidden="true">→</span>
       </button>

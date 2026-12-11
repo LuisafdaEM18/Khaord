@@ -7,6 +7,7 @@ export const VIEWS = [
   "proyectos",
   "nuevo-proyecto",
   "proyecto",
+  "agentes",
 ] as const
 
 export type ViewId = (typeof VIEWS)[number]
@@ -20,15 +21,12 @@ export const VIEW_TITLES: Record<ViewId, string> = {
   proyectos: "Mis proyectos · KHAORD",
   "nuevo-proyecto": "Nuevo proyecto · KHAORD",
   proyecto: "Proyecto · KHAORD",
+  agentes: "Los agentes · KHAORD",
 }
-
-/** Old addresses that now live elsewhere: the agents page became the home. */
-const ALIASES: Record<string, ViewId> = { agentes: "inicio" }
 
 /** The view is the first segment of the hash; the rest (e.g. `#inicio/requisitos`) belongs to the page. */
 export function viewFromHash(hash: string): ViewId {
   const name = hash.replace(/^#/, "").split("/")[0] || "inicio"
-  if (name in ALIASES) return ALIASES[name]
   return (VIEWS as readonly string[]).includes(name) ? (name as ViewId) : "inicio"
 }
 
