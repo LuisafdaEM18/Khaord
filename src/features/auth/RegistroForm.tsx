@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { goTo } from "../../shared/routing/views"
+import { signUp } from "./api"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -11,6 +12,8 @@ export function RegistroForm() {
   const [show, setShow] = useState(false)
   const [rulesOpen, setRulesOpen] = useState(false)
   const [touched, setTouched] = useState({ name: false, email: false, confirm: false })
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState("")
 
   const nameOk = name.trim().length > 0
   const emailOk = EMAIL.test(email.trim())
@@ -29,11 +32,20 @@ export function RegistroForm() {
     setTouched((current) => ({ ...current, [field]: true }))
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setTouched({ name: true, email: true, confirm: true })
-    if (!ready) return
-    goTo("nuevo-proyecto")
+    if (!ready || sending) return
+    setSending(true)
+    setError("")
+    try {
+      await signUp(name, email, password)
+      goTo("nuevo-proyecto")
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "No pudimos crear la cuenta.")
+    } finally {
+      setSending(false)
+    }
   }
 
   const nameError = touched.name && !nameOk ? "Escribe tu nombre." : ""
@@ -143,8 +155,13 @@ export function RegistroForm() {
           </p>
         )}
       </div>
-      <button className="btn btn--primary" type="submit" disabled={!ready}>
-        Crear cuenta <span className="arr" aria-hidden="true">→</span>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="btn btn--primary" type="submit" disabled={!ready || sending} aria-busy={sending || undefined}>
+        {sending ? "Creando cuenta…" : "Crear cuenta"} <span className="arr" aria-hidden="true">→</span>
       </button>
       <p className="switch">
         ¿Ya tienes cuenta?{" "}

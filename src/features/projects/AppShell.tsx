@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { clearSession, useSession } from "../../shared/api/session"
 import { Mark } from "../../shared/ui/Mark"
 
 type ShellCurrent = "proyectos" | "nuevo-proyecto"
@@ -40,6 +41,8 @@ const ITEMS: { href: string; label: string; current?: ShellCurrent; icon: ReactN
 ]
 
 export function AppShell({ current, children }: { current?: ShellCurrent; children: ReactNode }) {
+  const session = useSession()
+  const name = session?.name ?? ""
   return (
     <div className="shell">
       <aside className="side" aria-label="Menú">
@@ -57,10 +60,12 @@ export function AppShell({ current, children }: { current?: ShellCurrent; childr
         ))}
         <div className="user">
           <span className="avatar" aria-hidden="true">
-            A
+            {name.charAt(0).toUpperCase()}
           </span>
-          <span style={{ flex: 1 }}>Ana</span>
-          <a className="item" href="#inicio" aria-label="Cerrar sesión" style={{ padding: 6 }}>
+          <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }} title={session?.email}>
+            {name}
+          </span>
+          <a className="item" href="#inicio" aria-label="Cerrar sesión" style={{ padding: 6 }} onClick={() => clearSession()}>
             <svg viewBox="0 0 24 24">
               <path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H3" />
             </svg>

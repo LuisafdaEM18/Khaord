@@ -1,0 +1,40 @@
+/* Project workspace connected to the requirements agent. Base styles (.q, .req, .log, .steps) live in khaord.css. */
+.ws-idea{max-width:70ch;margin-top:6px;line-height:1.5}
+.ws-main{display:grid;gap:14px;align-content:start;min-width:0}
+.ws-lead{font-size:.92rem}
+
+.ws-busy .who{margin-bottom:4px;color:var(--ink);font-weight:500}
+.ws-spin{display:inline-block;color:var(--halo)}
+.ws-failure{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0}
+
+.ws-questions{display:grid;gap:12px}
+.ws-questions .q .t{display:block;font-size:1.05rem;font-weight:600;font-stretch:105%;line-height:1.35}
+.ws-answer{width:100%;min-height:0;margin-top:12px;padding:10px 14px;resize:vertical;line-height:1.5}
+.ws-questions>.btn{justify-self:start}
+
+.ws-draft-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.ws-draft-head h2{font-size:1.25rem;font-stretch:105%}
+.ws-desc{font-size:.9rem;margin-top:4px;line-height:1.5}
+.ws-criteria{margin:8px 0 0;padding-left:18px;display:grid;gap:3px;font-size:.84rem;color:var(--muted);line-height:1.45}
+.ws-criteria li::marker{color:var(--glow)}
+.ws-oos{padding:16px 0;border-top:1px solid var(--line)}
+.ws-oos h3{font-size:.9rem;font-weight:600;margin-bottom:8px}
+.ws-oos ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+.ws-oos .mono{color:var(--glow);font-size:.75rem;margin-right:6px}
+.ws-next{padding:14px 16px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));border-radius:var(--r);color:var(--ok);font-size:.92rem}
+.ws-next b{color:var(--ink)}
+
+.ws-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}
+.ws-muted{color:var(--muted)}
+.ws-reject{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
+.ws-reject label{font-size:.9rem}
+
+.ws-editor{display:grid;gap:12px}
+.ws-edit-item{display:grid;gap:10px;margin:0;padding:14px;border:1px solid var(--line);border-radius:var(--r)}
+.ws-edit-item legend{padding:0 6px;font-size:.78rem;color:var(--muted)}
+.ws-edit-item label{display:grid;gap:6px;font-size:.84rem;color:var(--muted)}
+.ws-edit-item .input{width:100%}
+.ws-edit-item .ws-answer{margin-top:0}
+.ws-edit-item>.btn{justify-self:start}
+
+.ws-log{min-height:260px;max-height:520px;justify-content:flex-start;overflow-y:auto}

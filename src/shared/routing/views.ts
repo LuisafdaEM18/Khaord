@@ -19,7 +19,7 @@ export const VIEW_TITLES: Record<ViewId, string> = {
   recuperar: "Recuperar contraseña · KHAORD",
   proyectos: "Mis proyectos · KHAORD",
   "nuevo-proyecto": "Nuevo proyecto · KHAORD",
-  proyecto: "Torneos de pádel · KHAORD",
+  proyecto: "Proyecto · KHAORD",
 }
 
 /** Old addresses that now live elsewhere: the agents page became the home. */
