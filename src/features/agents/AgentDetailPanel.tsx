@@ -25,13 +25,15 @@ type Props = {
   onNavigate: (slug: string) => void
   /** Where focus goes on close when the element that opened the panel is gone (the deck turned meanwhile). */
   fallbackFocus?: () => HTMLElement | null
+  /** `drawer` slides in from the edge. `dialog` sits in the center, over the network. */
+  variant?: "drawer" | "dialog"
 }
 
 /**
  * Detailed view of one agent: a side panel from the right on wide screens, a bottom sheet on phones.
  * Esc, the backdrop and the close button close it; focus stays inside while open and returns afterwards.
  */
-export function AgentDetailPanel({ slug, onClose, onNavigate, fallbackFocus }: Props) {
+export function AgentDetailPanel({ slug, onClose, onNavigate, fallbackFocus, variant = "drawer" }: Props) {
   const agent = slug ? agentBySlug(slug) : undefined
   const open = Boolean(agent)
   const reduce = useReducedMotion() ?? false
@@ -84,9 +86,23 @@ export function AgentDetailPanel({ slug, onClose, onNavigate, fallbackFocus }: P
 
   const hidden = narrow ? { y: "100%" } : { x: "100%" }
   const shown = narrow ? { y: 0 } : { x: 0 }
-  const panelMotion = reduce
+  const drawerMotion = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.2 } }
     : { initial: hidden, animate: shown, exit: hidden, transition: { duration: 0.42, ease: EASE_DRAWER } }
+  const dialogMotion = reduce
+    ? {
+        initial: { opacity: 0, x: "-50%", y: "-50%" },
+        animate: { opacity: 1, x: "-50%", y: "-50%" },
+        exit: { opacity: 0, x: "-50%", y: "-50%" },
+        transition: { duration: 0.2 },
+      }
+    : {
+        initial: { opacity: 0, x: "-50%", y: "-46%", scale: 0.98 },
+        animate: { opacity: 1, x: "-50%", y: "-50%", scale: 1 },
+        exit: { opacity: 0, x: "-50%", y: "-46%", scale: 0.98 },
+        transition: { duration: 0.28, ease: EASE_DRAWER },
+      }
+  const panelMotion = variant === "dialog" ? dialogMotion : drawerMotion
 
   return createPortal(
     <div className="theme-term agent-panel-root">
@@ -109,7 +125,7 @@ export function AgentDetailPanel({ slug, onClose, onNavigate, fallbackFocus }: P
               role="dialog"
               aria-modal="true"
               aria-labelledby="agent-panel-title"
-              className="agent-panel"
+              className={variant === "dialog" ? "agent-panel is-dialog" : "agent-panel"}
               onKeyDown={onKeyDown}
               {...panelMotion}
             >

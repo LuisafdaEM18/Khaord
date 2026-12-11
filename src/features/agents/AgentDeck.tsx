@@ -8,7 +8,7 @@ import "./AgentDeck.css"
 /** `#inicio/<slug>` opens that agent's detail panel. */
 function slugFromHash() {
   const [view, slug] = location.hash.replace(/^#/, "").split("/")
-  return (view === "inicio" || view === "agentes") && slug && agentBySlug(slug) ? slug : null
+  return view === "inicio" && slug && agentBySlug(slug) ? slug : null
 }
 
 /** The card in front starts on the one that works today. */
