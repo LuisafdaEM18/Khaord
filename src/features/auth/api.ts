@@ -1,10 +1,10 @@
 import { api, ApiError } from "../../shared/api/client"
-import { saveSession } from "../../shared/api/session"
+import { getSession, saveSession, updateSession } from "../../shared/api/session"
 
 type TokenResponse = { access_token: string; token_type: string }
 type UserResponse = { id: string; email: string; full_name: string | null }
 
-/** Log in and keep the session. `name` is shown in the app; the server does not return it on login. */
+/** Log in and keep the session. The app then brings the real name with `refreshProfile`. */
 export async function logIn(email: string, password: string, remember = true, name?: string) {
   const clean = email.trim().toLowerCase()
   try {
@@ -19,6 +19,20 @@ export async function logIn(email: string, password: string, remember = true, na
       throw new ApiError(401, "El correo o la contraseña no coinciden.", error.detail)
     }
     throw error
+  }
+}
+
+/**
+ * Bring the signed-in user's name from the server (`/auth/me`).
+ * Quiet on failure: the name is only shown in the menu, and an expired token already logs out in the client.
+ */
+export async function refreshProfile() {
+  if (!getSession()) return
+  try {
+    const user = await api<UserResponse>("/auth/me")
+    updateSession({ email: user.email, name: user.full_name?.trim() || user.email.split("@")[0] })
+  } catch {
+    // Keep the name we already have.
   }
 }
 

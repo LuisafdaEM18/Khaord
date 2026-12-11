@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { ComoFuncionaPage } from "./pages/ComoFuncionaPage"
 import { InicioPage } from "./pages/InicioPage"
+import { refreshProfile } from "./features/auth/api"
 import { AuthScreens } from "./features/auth/AuthScreens"
 import { NuevoProyectoPage } from "./pages/NuevoProyectoPage"
 import { ProyectoPage } from "./pages/ProyectoPage"
@@ -28,6 +29,12 @@ export function App() {
     window.addEventListener("hashchange", onHash)
     return () => window.removeEventListener("hashchange", onHash)
   }, [])
+
+  // Sessions saved before /auth/me existed only know the email; bring the real name once per load.
+  const token = session?.token
+  useEffect(() => {
+    if (token) void refreshProfile()
+  }, [token])
 
   useEffect(() => {
     if (PRIVATE.has(view) && !session) location.replace("#login")
