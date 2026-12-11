@@ -38,3 +38,4 @@
 .ws-edit-item>.btn{justify-self:start}
 
 .ws-log{min-height:260px;max-height:520px;justify-content:flex-start;overflow-y:auto}
+.ws-head-actions{margin-top:16px}

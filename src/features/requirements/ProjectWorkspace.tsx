@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
   answerQuestions,
   approveRequirements,
@@ -33,7 +33,8 @@ const PRIORITIES: Priority[] = ["alta", "media", "baja"]
 
 const clock = () => new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
 
-export function ProjectWorkspace({ project }: { project: WorkspaceProject }) {
+/** `actions` goes under the title (e.g. rename and delete, owned by the projects feature). */
+export function ProjectWorkspace({ project, actions }: { project: WorkspaceProject; actions?: ReactNode }) {
   const [state, setState] = useState<RequirementsState | null>(null)
   const [busy, setBusy] = useState("")
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -130,6 +131,7 @@ export function ProjectWorkspace({ project }: { project: WorkspaceProject }) {
         <div>
           <h1>{project.name}</h1>
           <p className="muted ws-idea">{project.idea}</p>
+          {actions && <div className="ws-head-actions">{actions}</div>}
         </div>
         <span className={`state ${badge.className}`}>{badge.text}</span>
       </div>
