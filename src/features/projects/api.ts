@@ -19,6 +19,19 @@ export function createProject(name: string, idea: string) {
   return api<Project>("/projects", { method: "POST", body: { name: name.trim(), idea_description: idea.trim() } })
 }
 
+export function getProject(id: string) {
+  return api<Project>(`/projects/${encodeURIComponent(id)}`)
+}
+
+export function renameProject(id: string, name: string) {
+  return api<Project>(`/projects/${encodeURIComponent(id)}`, { method: "PATCH", body: { name: name.trim() } })
+}
+
+/** Deletes the project with everything the agents made for it. */
+export function deleteProject(id: string) {
+  return api<void>(`/projects/${encodeURIComponent(id)}`, { method: "DELETE" })
+}
+
 /** Label and colour class for a project's status in the list. */
 export const STATUS: Record<ProjectStatus, { label: string; className: string }> = {
   draft: { label: "Con el agente de requisitos", className: "st-live" },

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import { AppShell } from "../features/projects/AppShell"
-import { listProjects } from "../features/projects/api"
+import { ApiError } from "../shared/api/client"
+import { getProject } from "../features/projects/api"
+import { ProjectActions } from "../features/projects/ProjectActions"
 import { ProjectWorkspace, type WorkspaceProject } from "../features/requirements/ProjectWorkspace"
 
 type Load =
@@ -23,7 +25,6 @@ export function ProyectoPage({ hidden }: { hidden: boolean }) {
     return () => window.removeEventListener("hashchange", onHash)
   }, [])
 
-  // The server has no "get one project" endpoint yet, so the project comes from the user's list.
   useEffect(() => {
     if (hidden) return
     if (!id) {
@@ -34,17 +35,16 @@ export function ProyectoPage({ hidden }: { hidden: boolean }) {
     setLoad((current) =>
       current.state === "ready" && current.project.id === id ? current : { state: "loading" },
     )
-    listProjects()
-      .then((projects) => {
-        if (!alive) return
-        const found = projects.find((p) => p.id === id)
-        setLoad(
-          found
-            ? { state: "ready", project: { id: found.id, name: found.name, idea: found.idea_description } }
-            : { state: "missing" },
-        )
+    getProject(id)
+      .then((found) => {
+        if (alive) setLoad({ state: "ready", project: { id: found.id, name: found.name, idea: found.idea_description } })
       })
-      .catch((error: Error) => alive && setLoad({ state: "error", message: error.message }))
+      .catch((error: Error) => {
+        if (!alive) return
+        // 404 also covers a malformed id (422): either way there is no project to show.
+        const missing = error instanceof ApiError && (error.status === 404 || error.status === 422)
+        setLoad(missing ? { state: "missing" } : { state: "error", message: error.message })
+      })
     return () => {
       alive = false
     }
@@ -81,7 +81,24 @@ export function ProyectoPage({ hidden }: { hidden: boolean }) {
             </button>
           </div>
         )}
-        {load.state === "ready" && !hidden && <ProjectWorkspace key={load.project.id} project={load.project} />}
+        {load.state === "ready" && !hidden && (
+          <ProjectWorkspace
+            key={load.project.id}
+            project={load.project}
+            actions={
+              <ProjectActions
+                project={load.project}
+                onRenamed={(renamed) =>
+                  setLoad((current) =>
+                    current.state === "ready" && current.project.id === renamed.id
+                      ? { state: "ready", project: { ...current.project, name: renamed.name } }
+                      : current,
+                  )
+                }
+              />
+            }
+          />
+        )}
       </AppShell>
     </div>
   )
