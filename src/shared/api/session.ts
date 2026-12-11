@@ -27,6 +27,16 @@ export function saveSession(session: Session, remember = true) {
   window.dispatchEvent(new Event(CHANGED))
 }
 
+/** Change part of the session (e.g. the name) and keep it where it already lives. */
+export function updateSession(changes: Partial<Omit<Session, "token">>) {
+  if (!current) return
+  const next = { ...current, ...changes }
+  const storage = localStorage.getItem(KEY) ? localStorage : sessionStorage
+  storage.setItem(KEY, JSON.stringify(next))
+  current = next
+  window.dispatchEvent(new Event(CHANGED))
+}
+
 export function clearSession() {
   clearStorage()
   current = null

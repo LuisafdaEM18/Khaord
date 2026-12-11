@@ -25,7 +25,7 @@ const MESSAGES: Record<number, string> = {
   503: "El agente no está disponible ahora. Revisa la conexión o la clave del modelo en el servidor e inténtalo de nuevo.",
 }
 
-type Options = { method?: "GET" | "POST" | "PATCH"; body?: unknown; auth?: boolean }
+type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown; auth?: boolean }
 
 /** JSON request to khaord-server. Adds the session token and turns failures into ApiError. */
 export async function api<T>(path: string, { method = "GET", body, auth = true }: Options = {}): Promise<T> {
