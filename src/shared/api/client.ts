@@ -17,12 +17,12 @@ export class ApiError extends Error {
 }
 
 const MESSAGES: Record<number, string> = {
-  0: "No pudimos conectar con el servidor. Revisa que esté encendido e inténtalo de nuevo.",
+  0: "Fallo de conexión,intenta en unos minutos.",
   401: "Tu sesión terminó. Vuelve a iniciar sesión.",
   404: "No encontramos lo que buscabas. Puede que ya no exista.",
   409: "Esto ya cambió mientras tanto. Recarga la página para ver el estado actual.",
   422: "Revisa los datos: hay algo incompleto o con un formato que no esperábamos.",
-  503: "El agente no está disponible ahora. Revisa la conexión o la clave del modelo en el servidor e inténtalo de nuevo.",
+  503: "El agente no está disponible ahora. Revisa la conexión o  inténtalo de nuevo.",
 }
 
 type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown; auth?: boolean }
