@@ -9,6 +9,7 @@ export type Station = {
   index: string
   name: string
   live: boolean
+  ready: boolean
   summary: string
   badges: [string, string, string]
   planet: string
@@ -35,6 +36,7 @@ export const STATIONS: Station[] = [
     index: "01",
     name: "Requisitos",
     live: true,
+    ready: true,
     summary: "Lee tu idea, pregunta lo que falta y redacta qué debe hacer la app antes de escribir una sola línea.",
     badges: ["Preguntas guiadas", "Requisitos claros", "Aprobación"],
     planet: "/planets/01-requisitos.webp",
@@ -64,6 +66,7 @@ export const STATIONS: Station[] = [
     index: "02",
     name: "Investigación",
     live: false,
+    ready: true,
     summary: "Busca cómo resuelven lo mismo otras apps y trae ideas probadas para tu proyecto.",
     badges: ["Referencias", "Análisis", "Benchmark"],
     planet: "/planets/02-investigacion.webp",
@@ -85,14 +88,15 @@ export const STATIONS: Station[] = [
     index: "03",
     name: "Arquitectura",
     live: false,
+    ready: true,
     summary: "Diseña la estructura de tu app: pantallas, modelo de datos y piezas técnicas.",
     badges: ["Pantallas", "Modelo de datos", "Stack"],
     planet: "/planets/03-arquitectura.webp",
     chips: [],
     log: [
-      { tone: "m", text: "en espera" },
-      { tone: "a", text: "se enciende cuando apruebas la lista" },
-      { tone: "", text: "definirá pantallas, datos y piezas técnicas" },
+      { tone: "m", text: "informe de investigación recibido" },
+      { tone: "a", text: "agrupando requisitos en pantallas" },
+      { tone: "g", text: "plano listo: pantallas, datos y API" },
     ],
     icon: (
       <svg {...icon}>
@@ -106,6 +110,7 @@ export const STATIONS: Station[] = [
     index: "04",
     name: "Desarrollo",
     live: false,
+    ready: false,
     summary: "Escribe el código de cada pantalla siguiendo los requisitos y la arquitectura aprobados.",
     badges: ["Código", "Componentes", "API"],
     planet: "/planets/04-desarrollo.webp",
@@ -126,6 +131,7 @@ export const STATIONS: Station[] = [
     index: "05",
     name: "QA",
     live: false,
+    ready: false,
     summary: "Prueba la app y revisa su seguridad antes de entregártela.",
     badges: ["Pruebas", "Seguridad", "Entrega"],
     planet: "/planets/05-qa-seguridad.webp",

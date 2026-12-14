@@ -80,7 +80,7 @@ export const AGENTS: Agent[] = [
     art: "investigacion",
     name: "Investigación",
     role: "Research Agent",
-    status: "planned",
+    status: "available",
     description: "Busca cómo resuelven lo mismo otras apps y qué conviene reutilizar.",
     meta: ["Referencias y dependencias"],
     log: ["> Revisando apps de torneos...", "> Comparando sistemas de ranking...", "• Hallazgos resumidos"],
@@ -112,11 +112,11 @@ export const AGENTS: Agent[] = [
     art: "arquitectura",
     name: "Arquitectura",
     role: "Architecture Agent",
-    status: "planned",
+    status: "available",
     description: "Elige las pantallas, el modelo de datos y las piezas técnicas.",
     meta: ["Pantallas, datos y API"],
     log: ["> Modelando tablas...", "> Definiendo endpoints REST...", "• Esquema propuesto"],
-    model: "Ollama / Llama-3",
+    model: "Groq / Qwen",
     detail: {
       what:
         "Decide la estructura técnica de tu app: qué pantallas tiene, cómo se guardan los datos y cómo se comunican el frontend y el backend.",

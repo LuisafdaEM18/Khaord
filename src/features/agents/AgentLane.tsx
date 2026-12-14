@@ -94,7 +94,7 @@ export function AgentLane({ mode }: { mode: "full" | "compact" }) {
             >
               <p className="station-who">
                 <span className="lane-idx">{station.index}</span>
-                {station.live ? "Trabajando ahora" : "Después del MVP"}
+                {station.ready ? "Disponible" : "Después del MVP"}
               </p>
               <h2 className="station-title">{station.name}</h2>
               <p>{station.summary}</p>

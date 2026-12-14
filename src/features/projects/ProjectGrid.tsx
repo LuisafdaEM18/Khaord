@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
+import { architectureOkKey, getArchitecture } from "../architecture/api"
+import { getResearch, researchOkKey } from "../research/api"
 import { listProjects, STATUS, timeAgo, type Project, type ProjectStatus } from "./api"
 import "./ProjectBoard.css"
 
@@ -8,7 +10,7 @@ const TRACK = [
   { id: "AGT-01", note: "" },
   { id: "AGT-02", note: "" },
   { id: "AGT-03", note: "" },
-  { id: "AGT-04", note: "" },
+  { id: "AGT-04", note: "Post-MVP" },
   { id: "AGT-05", note: "Post-MVP" },
 ] as const
 
@@ -30,6 +32,8 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
   const [attempt, setAttempt] = useState(0)
   const [filter, setFilter] = useState<Filter>("all")
   const [query, setQuery] = useState("")
+  const [researchDone, setResearchDone] = useState<ReadonlySet<string>>(new Set())
+  const [architectureDone, setArchitectureDone] = useState<ReadonlySet<string>>(new Set())
 
   useEffect(() => {
     if (!shown) return
@@ -42,6 +46,33 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
       alive = false
     }
   }, [shown, attempt])
+
+  useEffect(() => {
+    if (!shown || load.state !== "ready") return
+    const approved = load.projects.filter((project) => project.status === "ready" || project.status === "completed")
+    let alive = true
+    void Promise.all(
+      approved.map(async (project) => {
+        try {
+          const { report } = await getResearch(project.id)
+          const research = Boolean(report && localStorage.getItem(researchOkKey(report.id)) === "1")
+          if (!research) return { id: project.id, research: false, architecture: false }
+          const { document } = await getArchitecture(project.id)
+          const architecture = Boolean(document && localStorage.getItem(architectureOkKey(document.id)) === "1")
+          return { id: project.id, research, architecture }
+        } catch {
+          return { id: project.id, research: false, architecture: false }
+        }
+      }),
+    ).then((rows) => {
+      if (!alive) return
+      setResearchDone(new Set(rows.filter((row) => row.research).map((row) => row.id)))
+      setArchitectureDone(new Set(rows.filter((row) => row.architecture).map((row) => row.id)))
+    })
+    return () => {
+      alive = false
+    }
+  }, [shown, load])
 
   const ready = load.state === "ready" ? load.projects : []
   const codes = useMemo(() => {
@@ -106,7 +137,7 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
             </div>
             <p className="board-mvp">
               <span className="board-dot board-dot--ok" aria-hidden="true" />
-              MVP: [AGT-01] Requisitos disponible · [AGT-02]–[AGT-05] Post-MVP
+              MVP: [AGT-01] Requisitos, [AGT-02] Investigación y [AGT-03] Arquitectura disponibles · [AGT-04]–[AGT-05] Post-MVP
             </p>
             <label className="board-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -127,6 +158,8 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
               const status = STATUS[project.status] ?? STATUS.draft
               const step = stepOf(project.status)
               const approved = bucket(project.status) === "approved"
+              const research = researchDone.has(project.id) ? "done" : step === "done" ? "active" : undefined
+              const architecture = architectureDone.has(project.id) ? "done" : research === "done" ? "active" : undefined
               return (
                 <article key={project.id} className="pcard">
                   <header className="pcard-top">
@@ -137,14 +170,31 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
                   <p style={CLAMP}>{project.idea_description}</p>
                   <ol className="track" aria-label={`Avance de ${project.name}`}>
                     {TRACK.map((agent, index) => {
-                      const on = index === 0
+                      const stateClass =
+                        index === 0
+                          ? step === "done"
+                            ? "is-done"
+                            : "is-active"
+                          : index === 1 && research
+                            ? research === "done"
+                              ? "is-done"
+                              : "is-active"
+                            : index === 2 && architecture
+                              ? architecture === "done"
+                                ? "is-done"
+                                : "is-active"
+                              : undefined
                       return (
-                        <li key={agent.id} className={on ? (step === "done" ? "is-done" : "is-active") : undefined}>
+                        <li key={agent.id} className={stateClass}>
                           <span className="track-bar" aria-hidden="true">
                             <span />
                           </span>
                           <span className="track-id">[{agent.id}]</span>
-                          {on && step === "done" && <span className="track-note">Aprobado</span>}
+                          {index === 0 && step === "done" && <span className="track-note">Aprobado</span>}
+                          {index === 1 && research === "done" && <span className="track-note">Aprobado</span>}
+                          {index === 1 && research === "active" && <span className="track-note">En curso</span>}
+                          {index === 2 && architecture === "done" && <span className="track-note">Aprobado</span>}
+                          {index === 2 && architecture === "active" && <span className="track-note">En curso</span>}
                           {agent.note && <span className="track-note">{agent.note}</span>}
                         </li>
                       )
