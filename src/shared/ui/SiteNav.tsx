@@ -1,8 +1,10 @@
+import { useSession } from "../api/session"
 import { Mark } from "./Mark"
 
 /** `term` is the terminal theme used on Inicio and Cómo funciona: adds the version tag. */
 export function SiteNav({ current, variant }: { current: "inicio" | "como-funciona"; variant?: "term" }) {
   const term = variant === "term"
+  const session = useSession()
   return (
     <header className="nav">
       <div className="wrap">
@@ -17,12 +19,20 @@ export function SiteNav({ current, variant }: { current: "inicio" | "como-funcio
           <a className="link" href="#como-funciona" aria-current={current === "como-funciona" ? "page" : undefined}>
             Cómo funciona
           </a>
-          <a className="btn btn--line btn--small" href="#login">
-            Iniciar sesión
-          </a>
-          <a className="btn btn--primary btn--small" href="#registro">
-            Crear cuenta
-          </a>
+          {session ? (
+            <a className="btn btn--primary btn--small" href="#proyectos">
+              Mis proyectos
+            </a>
+          ) : (
+            <>
+              <a className="btn btn--line btn--small" href="#login">
+                Iniciar sesión
+              </a>
+              <a className="btn btn--primary btn--small" href="#registro">
+                Crear cuenta
+              </a>
+            </>
+          )}
         </nav>
       </div>
     </header>
