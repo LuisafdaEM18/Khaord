@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { useSession } from "../shared/api/session"
 import { StageCards } from "../features/how-it-works/StageCards"
 import { StepsTimeline } from "../features/how-it-works/StepsTimeline"
 import { CtaBand } from "../shared/ui/CtaBand"
@@ -12,6 +13,7 @@ const GLYPHS = "#%&*+=?/<>[]{}01"
 
 /** How KHAORD works: the four steps, one example project stage by stage, then the "Caos → creación" moment. */
 export function ComoFuncionaPage({ hidden }: { hidden: boolean }) {
+  const session = useSession()
   useEffect(() => {
     const dec = document.getElementById("dec")
     if (!dec || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -71,8 +73,8 @@ export function ComoFuncionaPage({ hidden }: { hidden: boolean }) {
                 parte al siguiente: requisitos, investigación, arquitectura, código y pruebas.
               </p>
               <div className="hero-ctas">
-                <a className="btn btn--primary" href="#registro">
-                  Crear mi primer proyecto <span className="arr" aria-hidden="true">→</span>
+                <a className="btn btn--primary" href={session ? "#proyectos" : "#registro"}>
+                  {session ? "Ir a mis proyectos" : "Crear mi primer proyecto"} <span className="arr" aria-hidden="true">→</span>
                 </a>
                 <a className="btn btn--line" href="#inicio">
                   Conocer a los agentes

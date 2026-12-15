@@ -19,6 +19,15 @@ import {
   modulesOfferKey,
 } from "../projects/blueprint"
 import { ModuleBoard } from "../projects/ModuleBoard"
+import { getResearch, researchOkKey, startResearch, type ResearchReport } from "../research/api"
+import { ResearchReportView } from "../research/ResearchReport"
+import {
+  architectureOkKey,
+  getArchitecture,
+  startArchitecture,
+  type ArchitectureDocument,
+} from "../architecture/api"
+import { ArchitecturePlanView } from "../architecture/ArchitecturePlan"
 import "../projects/Blueprint.css"
 import "./ProjectWorkspace.css"
 
@@ -27,8 +36,16 @@ export type WorkspaceProject = { id: string; name: string; idea: string }
 
 type LogLine = { time: string; tone: "" | "a" | "g" | "m"; text: string }
 type Failure = { message: string; retry: () => void }
+type Stage = "idea" | "requisitos" | "investigacion" | "arquitectura"
 
-const PHASES = ["1. Idea", "2. Requisitos", "3. Investigación", "4. Arquitectura", "5. Desarrollo", "6. QA"]
+const PHASES: { id: Stage | "later"; label: string }[] = [
+  { id: "idea", label: "1. Idea" },
+  { id: "requisitos", label: "2. Requisitos" },
+  { id: "investigacion", label: "3. Investigación" },
+  { id: "arquitectura", label: "4. Arquitectura" },
+  { id: "later", label: "5. Desarrollo" },
+  { id: "later", label: "6. QA" },
+]
 const PRIORITIES: Priority[] = ["alta", "media", "baja"]
 
 const clock = () => new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
@@ -41,7 +58,15 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
   const [log, setLog] = useState<LogLine[]>([])
   const [modules, setModules] = useState<string[]>(DEFAULT_MODULES)
   const [offerModules, setOfferModules] = useState(false)
+  const [report, setReport] = useState<ResearchReport | null>(null)
+  const [researchOk, setResearchOk] = useState(false)
+  const [plan, setPlan] = useState<ArchitectureDocument | null>(null)
+  const [architectureOk, setArchitectureOk] = useState(false)
+  const [planLoaded, setPlanLoaded] = useState(false)
+  const [picked, setPicked] = useState<Stage | null>(null)
+  const [planAttempt, setPlanAttempt] = useState(0)
   const started = useRef<string | null>(null)
+  const researchStarted = useRef<string | null>(null)
 
   const note = useCallback((text: string, tone: LogLine["tone"] = "") => {
     setLog((lines) => [...lines.slice(-30), { time: clock(), tone, text }])
@@ -103,24 +128,157 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
     }
   }, [project.id, project.idea, start, note])
 
+  const investigate = useCallback((change = "") => {
+    note(change ? "investigación: con tu cambio" : "investigación: buscando productos, tecnologías y riesgos", "a")
+    const send = () =>
+      void (async () => {
+        setBusy("El agente de investigación está buscando…")
+        setFailure(null)
+        try {
+          const next = await startResearch(project.id, change)
+          setReport(next.report)
+          note(next.report?.searched_web ? "informe listo, con fuentes" : "informe listo, sin búsqueda web", "g")
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Algo salió mal."
+          setFailure({ message, retry: send })
+          note(`error: ${message}`, "a")
+        } finally {
+          setBusy("")
+        }
+      })()
+    send()
+  }, [note, project.id])
+
+  const design = useCallback((change = "") => {
+    note(change ? "arquitectura: con tu cambio" : "arquitectura: pantallas, datos y API", "a")
+    const send = () =>
+      void (async () => {
+        setBusy("El agente de arquitectura está diseñando…")
+        setFailure(null)
+        try {
+          const next = await startArchitecture(project.id, change)
+          setPlan(next.document)
+          note("plano listo", "g")
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Algo salió mal."
+          setFailure({ message, retry: send })
+          note(`error: ${message}`, "a")
+        } finally {
+          setBusy("")
+        }
+      })()
+    send()
+  }, [note, project.id])
+
   useEffect(() => {
     setState(null)
+    setReport(null)
+    setResearchOk(false)
+    setPlan(null)
+    setArchitectureOk(false)
+    setPlanLoaded(false)
+    setPicked(null)
     setLog([])
+    researchStarted.current = null
     void load()
   }, [load])
 
+  useEffect(() => {
+    setResearchOk(Boolean(report && localStorage.getItem(researchOkKey(report.id)) === "1"))
+  }, [report])
+
+  useEffect(() => {
+    setArchitectureOk(Boolean(plan && localStorage.getItem(architectureOkKey(plan.id)) === "1"))
+  }, [plan])
+
+  useEffect(() => {
+    if (!researchOk) return
+    let alive = true
+    setPlanLoaded(false)
+    void getArchitecture(project.id)
+      .then((current) => {
+        if (!alive) return
+        setPlan(current.document)
+        setPlanLoaded(true)
+      })
+      .catch((error: Error) => {
+        if (!alive) return
+        setPlanLoaded(true)
+        setFailure({ message: error.message, retry: () => setPlanAttempt((n) => n + 1) })
+      })
+    return () => {
+      alive = false
+    }
+  }, [researchOk, project.id, planAttempt])
+
   const set = state?.requirement_set ?? null
   const approved = set?.status === "approved"
+
+  // Approved requirements hand off to the research agent. A saved report is reused; a missing one starts the search.
+  useEffect(() => {
+    if (!approved) return
+    let alive = true
+    void (async () => {
+      try {
+        const current = await getResearch(project.id)
+        if (!alive) return
+        setReport(current.report)
+        if (current.report || researchStarted.current === project.id) return
+        researchStarted.current = project.id
+        investigate()
+      } catch (error) {
+        if (!alive) return
+        const message = error instanceof Error ? error.message : "Algo salió mal."
+        setFailure({ message, retry: () => investigate() })
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [approved, project.id, investigate])
   const questions = !set || set.status === "superseded" ? state?.questions : null
+  const currentStage: Stage = researchOk ? "arquitectura" : approved ? "investigacion" : "requisitos"
+  const stage = picked ?? currentStage
+  const working: Stage | null = !busy
+    ? null
+    : busy.includes("arquitectura")
+      ? "arquitectura"
+      : busy.includes("investigación")
+        ? "investigacion"
+        : "requisitos"
+
+  function confirmResearch() {
+    if (!report) return
+    localStorage.setItem(researchOkKey(report.id), "1")
+    setResearchOk(true)
+    setPicked("arquitectura")
+    note("investigación confirmada", "g")
+  }
+
+  function confirmArchitecture() {
+    if (!plan) return
+    localStorage.setItem(architectureOkKey(plan.id), "1")
+    setArchitectureOk(true)
+    note("arquitectura confirmada", "g")
+  }
+
   const badge = busy
     ? { text: "El agente está trabajando", className: "st-live" }
-    : approved
-      ? { text: "Requisitos aprobados", className: "st-ok" }
-      : questions?.length
-        ? { text: "Esperando tu respuesta", className: "st-live" }
-        : set
-          ? { text: "Requisitos por aprobar", className: "st-live" }
-          : { text: "Preparando", className: "st-draft" }
+    : architectureOk
+      ? { text: "Arquitectura confirmada", className: "st-ok" }
+      : plan
+        ? { text: "Arquitectura por aprobar", className: "st-live" }
+        : researchOk
+          ? { text: "Lista para la arquitectura", className: "st-ok" }
+          : report
+            ? { text: "Informe por aprobar", className: "st-live" }
+            : approved
+              ? { text: "Requisitos aprobados", className: "st-ok" }
+              : questions?.length
+                ? { text: "Esperando tu respuesta", className: "st-live" }
+                : set
+                  ? { text: "Requisitos por aprobar", className: "st-live" }
+                  : { text: "Preparando", className: "st-draft" }
 
   return (
     <>
@@ -137,37 +295,76 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
       </div>
       <div className="steps" aria-label="Fases del proyecto">
         {PHASES.map((phase) => {
-          const className = phase.startsWith("1")
-            ? "done"
-            : phase.startsWith("2")
-              ? approved
-                ? "done"
-                : "on"
-              : undefined
+          const reached =
+            phase.id === "idea" ||
+            phase.id === "requisitos" ||
+            (phase.id === "investigacion" && approved) ||
+            (phase.id === "arquitectura" && researchOk)
+          const className =
+            phase.id === "idea"
+              ? "done"
+              : phase.id === "requisitos"
+                ? approved
+                  ? "done"
+                  : "on"
+                : phase.id === "investigacion" && approved
+                  ? researchOk
+                    ? "done"
+                    : "on"
+                  : phase.id === "arquitectura" && researchOk
+                    ? architectureOk
+                      ? "done"
+                      : "on"
+                    : undefined
+          if (!reached || phase.id === "later") {
+            return (
+              <span key={phase.label} className={className}>
+                {phase.label}
+              </span>
+            )
+          }
+          const id = phase.id
           return (
-            <span key={phase} className={className}>
-              {phase}
-            </span>
+            <button
+              key={phase.label}
+              type="button"
+              className={className}
+              aria-pressed={stage === id}
+              onClick={() => setPicked(id)}
+            >
+              {phase.label}
+            </button>
           )
         })}
       </div>
       <div className="app">
         <div className="app-bar">
           <span>
-            <b>{project.name}</b>, requisitos
+            <b>{project.name}</b>,{" "}
+            {stage === "idea" ? "idea" : stage === "requisitos" ? "requisitos" : stage === "investigacion" ? "investigación" : "arquitectura"}
           </span>
-          <span>Fase 2 de 6</span>
+          <span>
+            {stage === "idea" ? "Fase 1 de 6" : stage === "requisitos" ? "Fase 2 de 6" : stage === "investigacion" ? "Fase 3 de 6" : "Fase 4 de 6"}
+          </span>
         </div>
         <div className="app-body detail">
           <div className="ws-main" aria-live="polite">
-            {busy && (
+            {busy && working === stage ? (
               <div className="q ws-busy" role="status">
                 <div className="who">
                   <span className="spin ws-spin" />
                   {busy}
                 </div>
-                <p className="muted">Suele tardar unos segundos.</p>
+                <p className="muted">
+                  {working === "requisitos" ? "Suele tardar unos segundos." : "Puede tardar cerca de un minuto."}
+                </p>
               </div>
+            ) : (
+              <>
+            {busy && (
+              <p className="ws-note" role="status">
+                {busy}
+              </p>
             )}
 
             {failure && !busy && (
@@ -179,7 +376,16 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
               </div>
             )}
 
-            {!busy && questions && questions.length > 0 && state?.run && (
+            {stage === "idea" && (
+              <section className="ws-draft" aria-label="Idea">
+                <div className="ws-draft-head">
+                  <h2>Idea</h2>
+                </div>
+                <p className="ws-desc">{project.idea}</p>
+              </section>
+            )}
+
+            {stage === "requisitos" && questions && questions.length > 0 && state?.run && (
               <Questions
                 key={questions.join("|")}
                 questions={questions}
@@ -203,7 +409,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
               />
             )}
 
-            {!busy && offerModules && set && set.status !== "superseded" && !approved && (
+            {stage === "requisitos" && offerModules && set && set.status !== "superseded" && !approved && (
               <div className="bp-offer">
                 <p className="muted ws-lead">
                   El agente pasó al borrador sin preguntas. Marca los módulos y pide una versión nueva, o sigue con este.
@@ -251,7 +457,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
               </div>
             )}
 
-            {!busy && set && set.status !== "superseded" && (
+            {stage === "requisitos" && set && set.status !== "superseded" && (
               <Draft
                 key={`${set.id}-${set.updated_at}`}
                 set={set}
@@ -274,6 +480,46 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
                   redo()
                 }}
               />
+            )}
+
+            {stage === "investigacion" && report && (
+              <ResearchReportView
+                report={report}
+                busy={Boolean(busy)}
+                confirmed={researchOk}
+                onApprove={confirmResearch}
+                onAgain={(text) => {
+                  setPicked("investigacion")
+                  investigate(text)
+                }}
+              />
+            )}
+            {stage === "investigacion" && !report && !busy && (
+              <p className="muted ws-lead">El agente prepara el informe a partir de los requisitos aprobados.</p>
+            )}
+            {stage === "arquitectura" && researchOk && planLoaded && (
+              <ArchitecturePlanView
+                document={plan}
+                stale={Boolean(plan && report && plan.research_report_id !== report.id)}
+                busy={Boolean(busy)}
+                confirmed={architectureOk}
+                onApprove={confirmArchitecture}
+                onDesign={() => {
+                  setPicked("arquitectura")
+                  design()
+                }}
+                onAgain={(text) => {
+                  setPicked("arquitectura")
+                  design(text)
+                }}
+              />
+            )}
+            {stage === "arquitectura" && researchOk && !planLoaded && !busy && (
+              <p className="muted ws-lead" role="status">
+                Cargando la arquitectura…
+              </p>
+            )}
+              </>
             )}
           </div>
 
@@ -422,7 +668,7 @@ function Draft({ set, onApprove, onEdit, onReject }: DraftProps) {
 
       {approved ? (
         <p className="ws-next">
-          Listo. La siguiente fase, <b>Investigación</b>, llega después del MVP.
+          Listo. El agente de investigación sigue con este alcance.
         </p>
       ) : mode === "reject" ? (
         <form

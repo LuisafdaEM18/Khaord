@@ -8,11 +8,27 @@ import { listProjects } from "./api"
 type ShellCurrent = "proyectos" | "nuevo-proyecto" | "agentes"
 
 const availableAgents = AGENTS.filter((agent) => agent.status === "available").length
+const SIDEBAR_KEY = "khaord.sidebar"
+const SIDEBAR_EVENT = "khaord:sidebar"
 
 export function AppShell({ current, children }: { current?: ShellCurrent; children: ReactNode }) {
   const session = useSession()
   const name = session?.name || session?.email || ""
   const [count, setCount] = useState<number | null>(null)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "collapsed")
+
+  useEffect(() => {
+    const sync = () => setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "collapsed")
+    window.addEventListener(SIDEBAR_EVENT, sync)
+    return () => window.removeEventListener(SIDEBAR_EVENT, sync)
+  }, [])
+
+  function toggleSidebar() {
+    const next = !collapsed
+    localStorage.setItem(SIDEBAR_KEY, next ? "collapsed" : "open")
+    setCollapsed(next)
+    window.dispatchEvent(new Event(SIDEBAR_EVENT))
+  }
 
   useEffect(() => {
     if (!session) return
@@ -31,7 +47,7 @@ export function AppShell({ current, children }: { current?: ShellCurrent; childr
   }, [session])
 
   return (
-    <div className="shell">
+    <div className={`shell${collapsed ? " is-collapsed" : ""}`}>
       <aside className="side" aria-label="Menú">
         <div className="side-brand">
           <Mark href="#proyectos" />
@@ -46,12 +62,18 @@ export function AppShell({ current, children }: { current?: ShellCurrent; childr
           </svg>
           <span className="item-label">Mis proyectos</span>
           {count !== null && <span className="side-count">{count}</span>}
+          <span className="side-tip" aria-hidden="true">
+            Mis proyectos{count !== null ? `, ${count}` : ""}
+          </span>
         </a>
         <a className="item" href="#nuevo-proyecto" aria-current={current === "nuevo-proyecto" ? "page" : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
           <span className="item-label">Nuevo proyecto</span>
+          <span className="side-tip" aria-hidden="true">
+            Nuevo proyecto
+          </span>
         </a>
         <a className="item item--stack" href="#agentes" aria-current={current === "agentes" ? "page" : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -66,15 +88,27 @@ export function AppShell({ current, children }: { current?: ShellCurrent; childr
               {availableAgents}/{AGENTS.length} disponible
             </small>
           </span>
+          <span className="side-tip" aria-hidden="true">
+            Los agentes, {availableAgents}/{AGENTS.length} disponible
+          </span>
         </a>
-        <UserMenu name={name} email={session?.email ?? ""} />
+        <button type="button" className="side-toggle" aria-pressed={collapsed} onClick={toggleSidebar}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={collapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
+          </svg>
+          <span className="item-label">{collapsed ? "Mostrar menú" : "Guardar menú"}</span>
+          <span className="side-tip" aria-hidden="true">
+            {collapsed ? "Mostrar menú" : "Guardar menú"}
+          </span>
+        </button>
+        <UserMenu name={name} email={session?.email ?? ""} collapsed={collapsed} />
       </aside>
       <main className="content">{children}</main>
     </div>
   )
 }
 
-function UserMenu({ name, email }: { name: string; email: string }) {
+function UserMenu({ name, email, collapsed }: { name: string; email: string; collapsed: boolean }) {
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const menuId = useId()
@@ -177,6 +211,11 @@ function UserMenu({ name, email }: { name: string; email: string }) {
             <path d="M9 6l6 6-6 6" />
           </svg>
         </span>
+        {collapsed && (
+          <span className="side-tip" aria-hidden="true">
+            {name || "Tu cuenta"}
+          </span>
+        )}
       </button>
       {confirming &&
         createPortal(

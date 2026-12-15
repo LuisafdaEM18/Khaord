@@ -14,7 +14,7 @@ type Agent = {
   /** Label under the planet and card title. */
   name: string
   role: string
-  status: "Trabajando ahora" | "Después del MVP"
+  status: "Trabajando ahora" | "Disponible" | "Después del MVP"
   description: string
   badges: [string, string, string]
   image: string
@@ -56,7 +56,7 @@ export const AGENTS: Agent[] = [
     id: "02",
     name: "Investigación",
     role: "Research Agent",
-    status: "Después del MVP",
+    status: "Disponible",
     description: "Busca cómo resuelven lo mismo otras apps y trae ideas probadas para tu proyecto.",
     badges: ["Referencias", "Análisis", "Benchmark"],
     image: "/planets/02-investigacion.webp",
@@ -72,7 +72,7 @@ export const AGENTS: Agent[] = [
     id: "03",
     name: "Arquitectura",
     role: "Architecture Agent",
-    status: "Después del MVP",
+    status: "Disponible",
     description: "Diseña la estructura de tu app: define las pantallas, el modelo de datos y las bases técnicas.",
     badges: ["Pantallas", "Modelo de datos", "Stack"],
     image: "/planets/03-arquitectura.webp",
@@ -440,12 +440,12 @@ export function AgentOrbitalCarousel({ agents = AGENTS }: { agents?: Agent[] }) 
             <span className="absolute bottom-0 left-1/2 inline-flex -translate-x-1/2 translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-purple-500/30 bg-[#140f24] px-4 py-1.5 text-sm">
               <span
                 className={
-                  agent.status === "Trabajando ahora"
-                    ? "h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"
-                    : "h-2 w-2 rounded-full bg-purple-400/70"
+                  agent.status === "Después del MVP"
+                    ? "h-2 w-2 rounded-full bg-purple-400/70"
+                    : "h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"
                 }
               />
-              <span className={agent.status === "Trabajando ahora" ? "text-emerald-300" : "text-zinc-300"}>
+              <span className={agent.status === "Después del MVP" ? "text-zinc-300" : "text-emerald-300"}>
                 {agent.status}
               </span>
             </span>
