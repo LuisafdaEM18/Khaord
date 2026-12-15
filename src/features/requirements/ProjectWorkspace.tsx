@@ -19,6 +19,7 @@ import {
   modulesOfferKey,
 } from "../projects/blueprint"
 import { ModuleBoard } from "../projects/ModuleBoard"
+import { DevelopmentBrief } from "../development/DevelopmentBrief"
 import { getResearch, researchOkKey, startResearch, type ResearchReport } from "../research/api"
 import { ResearchReportView } from "../research/ResearchReport"
 import {
@@ -36,16 +37,24 @@ export type WorkspaceProject = { id: string; name: string; idea: string }
 
 type LogLine = { time: string; tone: "" | "a" | "g" | "m"; text: string }
 type Failure = { message: string; retry: () => void }
-type Stage = "idea" | "requisitos" | "investigacion" | "arquitectura"
+type Stage = "idea" | "requisitos" | "investigacion" | "arquitectura" | "desarrollo"
 
 const PHASES: { id: Stage | "later"; label: string }[] = [
   { id: "idea", label: "1. Idea" },
   { id: "requisitos", label: "2. Requisitos" },
   { id: "investigacion", label: "3. Investigación" },
   { id: "arquitectura", label: "4. Arquitectura" },
-  { id: "later", label: "5. Desarrollo" },
+  { id: "desarrollo", label: "5. Desarrollo" },
   { id: "later", label: "6. QA" },
 ]
+
+const STAGE_META: Record<Stage, { bar: string; phase: string }> = {
+  idea: { bar: "idea", phase: "Fase 1 de 6" },
+  requisitos: { bar: "requisitos", phase: "Fase 2 de 6" },
+  investigacion: { bar: "investigación", phase: "Fase 3 de 6" },
+  arquitectura: { bar: "arquitectura", phase: "Fase 4 de 6" },
+  desarrollo: { bar: "desarrollo", phase: "Fase 5 de 6" },
+}
 const PRIORITIES: Priority[] = ["alta", "media", "baja"]
 
 const clock = () => new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
@@ -299,7 +308,8 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
             phase.id === "idea" ||
             phase.id === "requisitos" ||
             (phase.id === "investigacion" && approved) ||
-            (phase.id === "arquitectura" && researchOk)
+            (phase.id === "arquitectura" && researchOk) ||
+            (phase.id === "desarrollo" && architectureOk)
           const className =
             phase.id === "idea"
               ? "done"
@@ -340,12 +350,9 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
       <div className="app">
         <div className="app-bar">
           <span>
-            <b>{project.name}</b>,{" "}
-            {stage === "idea" ? "idea" : stage === "requisitos" ? "requisitos" : stage === "investigacion" ? "investigación" : "arquitectura"}
+            <b>{project.name}</b>, {STAGE_META[stage].bar}
           </span>
-          <span>
-            {stage === "idea" ? "Fase 1 de 6" : stage === "requisitos" ? "Fase 2 de 6" : stage === "investigacion" ? "Fase 3 de 6" : "Fase 4 de 6"}
-          </span>
+          <span>{STAGE_META[stage].phase}</span>
         </div>
         <div className="app-body detail">
           <div className="ws-main" aria-live="polite">
@@ -518,6 +525,9 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
               <p className="muted ws-lead" role="status">
                 Cargando la arquitectura…
               </p>
+            )}
+            {stage === "desarrollo" && (
+              <DevelopmentBrief projectId={project.id} onSaved={() => note("preferencias de desarrollo guardadas", "g")} />
             )}
               </>
             )}

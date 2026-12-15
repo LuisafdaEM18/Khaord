@@ -4,6 +4,7 @@ import { AGENTS } from "../agents/agents"
 import { clearSession, useSession } from "../../shared/api/session"
 import { Mark } from "../../shared/ui/Mark"
 import { listProjects } from "./api"
+import { ProjectBackdrop } from "./ProjectBackdrop"
 
 type ShellCurrent = "proyectos" | "nuevo-proyecto" | "agentes"
 
@@ -48,6 +49,7 @@ export function AppShell({ current, children }: { current?: ShellCurrent; childr
 
   return (
     <div className={`shell${collapsed ? " is-collapsed" : ""}`}>
+      <ProjectBackdrop />
       <aside className="side" aria-label="Menú">
         <div className="side-brand">
           <Mark href="#proyectos" />
