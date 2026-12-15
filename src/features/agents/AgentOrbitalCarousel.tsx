@@ -103,7 +103,7 @@ export const AGENTS: Agent[] = [
     id: "05",
     name: "QA & Seguridad",
     role: "QA & Security Agent",
-    status: "Después del MVP",
+    status: "Disponible",
     description: "Prueba la app y revisa su seguridad antes de entregártela.",
     badges: ["Pruebas", "Seguridad", "Entrega"],
     image: "/planets/05-qa-seguridad.webp",

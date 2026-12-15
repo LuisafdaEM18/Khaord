@@ -20,15 +20,29 @@ import {
 } from "../projects/blueprint"
 import { ModuleBoard } from "../projects/ModuleBoard"
 import { DevelopmentBrief } from "../development/DevelopmentBrief"
+import { briefNote, readBrief } from "../development/brief"
+import { BuildPreview } from "../development/BuildPreview"
+import {
+  developmentRemembered,
+  downloadDevelopment,
+  getDevelopment,
+  rememberDevelopment,
+  startDevelopment,
+  type CodeBuild,
+} from "../development/api"
 import { getResearch, researchOkKey, startResearch, type ResearchReport } from "../research/api"
 import { ResearchReportView } from "../research/ResearchReport"
 import {
-  architectureOkKey,
+  architectureRemembered,
   getArchitecture,
+  rememberArchitecture,
   startArchitecture,
   type ArchitectureDocument,
 } from "../architecture/api"
 import { ArchitecturePlanView } from "../architecture/ArchitecturePlan"
+import { correctionNote, getQa, startQa, type QaReview } from "../qa/api"
+import { QaReviewView } from "../qa/QaReview"
+import { downloadPdf, fileSlug } from "../../shared/export/pdf"
 import "../projects/Blueprint.css"
 import "./ProjectWorkspace.css"
 
@@ -37,15 +51,15 @@ export type WorkspaceProject = { id: string; name: string; idea: string }
 
 type LogLine = { time: string; tone: "" | "a" | "g" | "m"; text: string }
 type Failure = { message: string; retry: () => void }
-type Stage = "idea" | "requisitos" | "investigacion" | "arquitectura" | "desarrollo"
+type Stage = "idea" | "requisitos" | "investigacion" | "arquitectura" | "desarrollo" | "qa"
 
-const PHASES: { id: Stage | "later"; label: string }[] = [
+const PHASES: { id: Stage; label: string }[] = [
   { id: "idea", label: "1. Idea" },
   { id: "requisitos", label: "2. Requisitos" },
   { id: "investigacion", label: "3. Investigación" },
   { id: "arquitectura", label: "4. Arquitectura" },
   { id: "desarrollo", label: "5. Desarrollo" },
-  { id: "later", label: "6. QA" },
+  { id: "qa", label: "6. QA y seguridad" },
 ]
 
 const STAGE_META: Record<Stage, { bar: string; phase: string }> = {
@@ -54,6 +68,7 @@ const STAGE_META: Record<Stage, { bar: string; phase: string }> = {
   investigacion: { bar: "investigación", phase: "Fase 3 de 6" },
   arquitectura: { bar: "arquitectura", phase: "Fase 4 de 6" },
   desarrollo: { bar: "desarrollo", phase: "Fase 5 de 6" },
+  qa: { bar: "QA y seguridad", phase: "Fase 6 de 6" },
 }
 const PRIORITIES: Priority[] = ["alta", "media", "baja"]
 
@@ -74,6 +89,13 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
   const [planLoaded, setPlanLoaded] = useState(false)
   const [picked, setPicked] = useState<Stage | null>(null)
   const [planAttempt, setPlanAttempt] = useState(0)
+  const [briefReady, setBriefReady] = useState(() => readBrief(project.id) !== null)
+  const [build, setBuild] = useState<CodeBuild | null>(null)
+  const [developmentOk, setDevelopmentOk] = useState(false)
+  const [qa, setQa] = useState<QaReview | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState("")
+  const [buildRun, setBuildRun] = useState(0)
   const started = useRef<string | null>(null)
   const researchStarted = useRef<string | null>(null)
 
@@ -197,8 +219,30 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
   }, [report])
 
   useEffect(() => {
-    setArchitectureOk(Boolean(plan && localStorage.getItem(architectureOkKey(plan.id)) === "1"))
-  }, [plan])
+    if (!plan) {
+      setArchitectureOk(false)
+      return
+    }
+    // A build already written from this plan is the saved confirmation: the flag used to live
+    // only in this browser, so another visit asked for approval again.
+    if (build?.architecture_document_id === plan.id) rememberArchitecture(plan.id)
+    setArchitectureOk(architectureRemembered(plan.id))
+  }, [plan, build])
+
+  useEffect(() => {
+    setDevelopmentOk(Boolean(build?.status === "completed" && developmentRemembered(build.id)))
+  }, [build])
+
+  useEffect(() => {
+    if (!developmentOk) return
+    let alive = true
+    void getQa(project.id)
+      .then((current) => alive && setQa(current.review))
+      .catch(() => alive && setQa(null))
+    return () => {
+      alive = false
+    }
+  }, [developmentOk, project.id])
 
   useEffect(() => {
     if (!researchOk) return
@@ -245,8 +289,70 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
       alive = false
     }
   }, [approved, project.id, investigate])
+
+  const seenBuild = useRef<{ id: string; files: number; status: string; planned: boolean } | null>(null)
+  useEffect(() => {
+    let alive = true
+    let timer = 0
+    const tick = async () => {
+      try {
+        const { build: next } = await getDevelopment(project.id)
+        if (!alive) return
+        setBuild(next)
+        if (next) {
+          if (!seenBuild.current || seenBuild.current.id !== next.id) {
+            seenBuild.current = { id: next.id, files: 0, status: "", planned: false }
+          }
+          const current = seenBuild.current
+          if (next.status === "running") {
+            if (next.plan.summary && !current.planned) {
+              note("plano de archivos listo", "g")
+              current.planned = true
+            }
+            for (const file of next.files.slice(current.files)) note(`escrito: ${file.path}`, "g")
+          }
+          if (next.status === "completed" && current.status !== "completed") note("vistas listas", "g")
+          if (next.status === "failed" && current.status !== "failed") note(next.error_message || "el desarrollo se detuvo", "a")
+          current.files = next.files.length
+          current.status = next.status
+        }
+        if (next?.status === "running") timer = window.setTimeout(() => void tick(), 3000)
+      } catch (error) {
+        if (!alive || buildRun === 0 || seenBuild.current?.status === "error") return
+        seenBuild.current = { id: "error", files: 0, status: "error", planned: false }
+        note(error instanceof Error ? error.message : "No pudimos leer el desarrollo.", "a")
+      }
+    }
+    void tick()
+    return () => {
+      alive = false
+      window.clearTimeout(timer)
+    }
+  }, [project.id, buildRun, note])
+
+  async function program() {
+    const text = briefNote(project.id)
+    if (!text || build?.status === "running") return
+    note("desarrollo: programando las vistas", "a")
+    try {
+      const { build: next } = await startDevelopment(project.id, text)
+      setBuild(next)
+      setBuildRun((run) => run + 1)
+    } catch (error) {
+      note(error instanceof Error ? error.message : "No pudimos empezar el desarrollo.", "a")
+    }
+  }
+
   const questions = !set || set.status === "superseded" ? state?.questions : null
-  const currentStage: Stage = researchOk ? "arquitectura" : approved ? "investigacion" : "requisitos"
+  const currentStage: Stage = developmentOk
+    ? "qa"
+    : architectureOk
+      ? "desarrollo"
+      : researchOk
+        ? "arquitectura"
+        : approved
+          ? "investigacion"
+          : "requisitos"
   const stage = picked ?? currentStage
   const working: Stage | null = !busy
     ? null
@@ -266,14 +372,73 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
 
   function confirmArchitecture() {
     if (!plan) return
-    localStorage.setItem(architectureOkKey(plan.id), "1")
+    rememberArchitecture(plan.id)
     setArchitectureOk(true)
+    setPicked("desarrollo")
     note("arquitectura confirmada", "g")
+  }
+
+  function confirmDevelopment() {
+    if (!build || build.status !== "completed") return
+    rememberDevelopment(build.id)
+    setDevelopmentOk(true)
+    setPicked("qa")
+    note("desarrollo confirmado", "g")
+  }
+
+  async function correctCode() {
+    if (!qa || busy || build?.status === "running") return
+    const look = briefNote(project.id)
+    const text = [look, correctionNote(qa.content)].filter(Boolean).join("\n\n").slice(0, 7500)
+    note("desarrollo: corrigiendo lo que marcó QA", "a")
+    setFailure(null)
+    try {
+      const { build: next } = await startDevelopment(project.id, text, true)
+      setBuild(next)
+      setBuildRun((run) => run + 1)
+      setDevelopmentOk(false)
+      setPicked("desarrollo")
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "No pudimos empezar la corrección."
+      setFailure({ message, retry: () => void correctCode() })
+      note(`error: ${message}`, "a")
+    }
+  }
+
+  function reviewCode() {
+    if (busy) return
+    note("qa: leyendo el código", "a")
+    void (async () => {
+      setBusy("El agente de QA está revisando el código…")
+      setFailure(null)
+      try {
+        const next = await startQa(project.id)
+        setQa(next.review)
+        note(next.review?.content.verdict === "aprobar" ? "qa: se puede entregar" : "qa: hay hallazgos", "g")
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Algo salió mal."
+        setFailure({ message, retry: reviewCode })
+        note(`error: ${message}`, "a")
+      } finally {
+        setBusy("")
+      }
+    })()
+  }
+
+  function exportCode() {
+    if (!build || build.status !== "completed" || exporting) return
+    setExporting(true)
+    setExportError("")
+    void downloadDevelopment(project.id, build.version)
+      .catch((error: unknown) => setExportError(error instanceof Error ? error.message : "No se pudo descargar el código."))
+      .finally(() => setExporting(false))
   }
 
   const badge = busy
     ? { text: "El agente está trabajando", className: "st-live" }
-    : architectureOk
+    : developmentOk
+      ? { text: "Desarrollo confirmado", className: "st-ok" }
+      : architectureOk
       ? { text: "Arquitectura confirmada", className: "st-ok" }
       : plan
         ? { text: "Arquitectura por aprobar", className: "st-live" }
@@ -309,7 +474,8 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
             phase.id === "requisitos" ||
             (phase.id === "investigacion" && approved) ||
             (phase.id === "arquitectura" && researchOk) ||
-            (phase.id === "desarrollo" && architectureOk)
+            (phase.id === "desarrollo" && architectureOk) ||
+            (phase.id === "qa" && developmentOk)
           const className =
             phase.id === "idea"
               ? "done"
@@ -325,8 +491,14 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
                     ? architectureOk
                       ? "done"
                       : "on"
-                    : undefined
-          if (!reached || phase.id === "later") {
+                    : phase.id === "desarrollo" && architectureOk
+                      ? developmentOk
+                        ? "done"
+                        : "on"
+                      : phase.id === "qa" && developmentOk
+                        ? "on"
+                        : undefined
+          if (!reached) {
             return (
               <span key={phase.label} className={className}>
                 {phase.label}
@@ -467,6 +639,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
             {stage === "requisitos" && set && set.status !== "superseded" && (
               <Draft
                 key={`${set.id}-${set.updated_at}`}
+                projectName={project.name}
                 set={set}
                 onApprove={() => {
                   const approve = () => void run("Guardando tu aprobación…", () => approveRequirements(set.id), approve)
@@ -491,6 +664,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
 
             {stage === "investigacion" && report && (
               <ResearchReportView
+                projectName={project.name}
                 report={report}
                 busy={Boolean(busy)}
                 confirmed={researchOk}
@@ -506,6 +680,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
             )}
             {stage === "arquitectura" && researchOk && planLoaded && (
               <ArchitecturePlanView
+                projectName={project.name}
                 document={plan}
                 stale={Boolean(plan && report && plan.research_report_id !== report.id)}
                 busy={Boolean(busy)}
@@ -527,18 +702,73 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
               </p>
             )}
             {stage === "desarrollo" && (
-              <DevelopmentBrief projectId={project.id} onSaved={() => note("preferencias de desarrollo guardadas", "g")} />
+              <>
+                <DevelopmentBrief
+                  projectId={project.id}
+                  onSaved={() => {
+                    setBriefReady(true)
+                    note("preferencias de desarrollo guardadas", "g")
+                  }}
+                />
+                <div className="ws-brief-actions">
+                  <button className="btn btn--primary btn--small" type="button" onClick={() => void program()} disabled={!briefReady || build?.status === "running"}>
+                    {build?.status === "running" ? "Programando las vistas…" : build ? "Programar de nuevo" : "Programar las vistas"}
+                  </button>
+                  {build?.status === "completed" && !developmentOk && (
+                    <button className="btn btn--ok btn--small" type="button" onClick={confirmDevelopment}>
+                      Aprobar desarrollo
+                    </button>
+                  )}
+                  {build?.status === "completed" && developmentOk && <span className="ok-tag">Desarrollo confirmado</span>}
+                  {build?.status === "completed" && (
+                    <button className="btn btn--line btn--small" type="button" onClick={exportCode} disabled={exporting}>
+                      {exporting ? "Descargando…" : "Descargar el código"}
+                    </button>
+                  )}
+                </div>
+                {exportError && <p className="form-error">{exportError}</p>}
+                {build?.status === "running" && (
+                  <p className="muted">
+                    {build.plan.revise
+                      ? "Corrige los hallazgos de QA y deja igual lo que ya cumplía. La consola anota cada archivo."
+                      : "La consola de la derecha anota cada archivo. Puede tardar varios minutos."}
+                  </p>
+                )}
+                {build?.status === "failed" && build.error_message && <p className="form-error">{build.error_message}</p>}
+              </>
+            )}
+            {stage === "qa" && (
+              <>
+                <QaReviewView
+                  projectName={project.name}
+                  review={qa}
+                  stale={Boolean(qa?.code_build_id && build && qa.code_build_id !== build.id)}
+                  busy={Boolean(busy)}
+                  exporting={exporting}
+                  onReview={reviewCode}
+                  onCorrect={
+                    qa && qa.content.verdict !== "aprobar" && qa.code_build_id === build?.id
+                      ? () => void correctCode()
+                      : undefined
+                  }
+                  onExport={exportCode}
+                />
+                {exportError && <p className="form-error">{exportError}</p>}
+              </>
             )}
               </>
             )}
           </div>
 
-          <div className="log ws-log" aria-label="Registro del agente">
-            {log.map((line, i) => (
-              <div key={i} className={`in ${line.tone}`.trim()}>
-                {line.time} {line.text}
-              </div>
-            ))}
+          <div className="ws-rail">
+            {build?.status === "completed" && <BuildPreview projectId={project.id} name={project.name} build={build} />}
+            <div className="log ws-log" aria-label="Registro del agente">
+              {log.map((line, i) => (
+                <div key={i} className={`in ${line.tone}`.trim()}>
+                  {line.time} {line.text}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -618,14 +848,32 @@ function Questions({
   )
 }
 
+function saveRequirementsPdf(projectName: string, set: RequirementSet) {
+  const requirements = set.items.filter((item) => item.kind === "requirement")
+  const out = set.items.filter((item) => item.kind === "out_of_scope")
+  downloadPdf(`khaord-requisitos-${fileSlug(projectName)}.pdf`, `${projectName} · Requisitos`, [
+    {
+      heading: "Requisitos",
+      lines: requirements.flatMap((item) => [
+        `${item.code} ${item.title}`,
+        item.description,
+        ...item.acceptance_criteria.map((criterion) => `· ${criterion}`),
+        "",
+      ]),
+    },
+    { heading: "Fuera de esta versión", lines: out.map((item) => `${item.code} ${item.title}`) },
+  ])
+}
+
 type DraftProps = {
+  projectName: string
   set: RequirementSet
   onApprove: () => void
   onEdit: (items: Omit<RequirementItem, "code">[]) => void
   onReject: (feedback: string) => void
 }
 
-function Draft({ set, onApprove, onEdit, onReject }: DraftProps) {
+function Draft({ projectName, set, onApprove, onEdit, onReject }: DraftProps) {
   const [mode, setMode] = useState<"view" | "edit" | "reject">("view")
   const [feedback, setFeedback] = useState("")
   const approved = set.status === "approved"
@@ -677,9 +925,12 @@ function Draft({ set, onApprove, onEdit, onReject }: DraftProps) {
       )}
 
       {approved ? (
-        <p className="ws-next">
-          Listo. El agente de investigación sigue con este alcance.
-        </p>
+        <div className="ws-actions">
+          <p className="ws-next">Listo. El agente de investigación sigue con este alcance.</p>
+          <button className="btn btn--line btn--small" type="button" onClick={() => saveRequirementsPdf(projectName, set)}>
+            Descargar PDF
+          </button>
+        </div>
       ) : mode === "reject" ? (
         <form
           className="ws-reject"
@@ -717,6 +968,9 @@ function Draft({ set, onApprove, onEdit, onReject }: DraftProps) {
           </button>
           <button className="btn btn--line btn--small ws-muted" type="button" onClick={() => setMode("reject")}>
             Rechazar
+          </button>
+          <button className="btn btn--line btn--small" type="button" onClick={() => saveRequirementsPdf(projectName, set)}>
+            Descargar PDF
           </button>
         </div>
       )}

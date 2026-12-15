@@ -36,6 +36,13 @@ export type ArchitectureState = { document: ArchitectureDocument | null }
 
 export const architectureOkKey = (documentId: string) => `khaord.architecture-ok.${documentId}`
 
+export const architectureRemembered = (documentId: string) => localStorage.getItem(architectureOkKey(documentId)) === "1"
+
+/** The confirmation stays in this browser, on this version of the plan. */
+export function rememberArchitecture(documentId: string) {
+  localStorage.setItem(architectureOkKey(documentId), "1")
+}
+
 export const getArchitecture = (projectId: string) => api<ArchitectureState>(`/projects/${projectId}/architecture`)
 
 export const startArchitecture = (projectId: string, note = "") =>

@@ -1,4 +1,5 @@
 import type { ResearchReport as Report } from "./api"
+import { downloadPdf, fileSlug } from "../../shared/export/pdf"
 import { AgainNote } from "../../shared/ui/AgainNote"
 
 function httpUrl(value: string) {
@@ -11,12 +12,14 @@ function httpUrl(value: string) {
 }
 
 export function ResearchReportView({
+  projectName,
   report,
   onAgain,
   onApprove,
   confirmed,
   busy,
 }: {
+  projectName: string
   report: Report
   onAgain: (note: string) => void
   onApprove: () => void
@@ -120,6 +123,30 @@ export function ResearchReportView({
           </button>
         )}
         <AgainNote id="research-note" busy={busy} label="Investigar de nuevo" onSubmit={onAgain} />
+        <button
+          className="btn btn--line btn--small"
+          type="button"
+          onClick={() =>
+            downloadPdf(`khaord-investigacion-${fileSlug(projectName)}.pdf`, `${projectName} · Investigación`, [
+              { heading: "Resumen", lines: content.summary ? [content.summary] : [] },
+              {
+                heading: "Productos parecidos",
+                lines: products.flatMap((product) => [product.name, product.description, product.takeaway, product.url, ""]),
+              },
+              {
+                heading: "Tecnologías",
+                lines: technologies.map((item) => `${item.name} (${item.category}): ${item.reason}`),
+              },
+              {
+                heading: "Riesgos",
+                lines: risks.flatMap((risk) => [risk.title, risk.description, risk.mitigation, ""]),
+              },
+              { heading: "Fuentes", lines: sources.map((source) => source.title || source.url) },
+            ])
+          }
+        >
+          Descargar PDF
+        </button>
       </div>
     </section>
   )

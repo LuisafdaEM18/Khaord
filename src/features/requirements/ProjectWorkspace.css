@@ -25,6 +25,7 @@
 .ws-next b{color:var(--ink)}
 
 .ws-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}
+.ws-actions .ws-next{flex:1 0 100%}
 .ws-actions .ws-reject{flex:1 0 100%}
 .ws-muted{color:var(--muted)}
 .ws-reject{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
@@ -102,5 +103,13 @@
 }
 .ws-picks button[aria-pressed="true"]{color:var(--ink);border-color:var(--glow);background:color-mix(in srgb,var(--glow) 16%,transparent)}
 .ws-brief-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.ws-brief .btn:disabled{opacity:.45;cursor:not-allowed}
+.ws-brief .btn:disabled,.ws-brief-actions .btn:disabled{opacity:.45;cursor:not-allowed}
 .ws-brief-saved{color:var(--ok);font-size:.9rem}
+.ws-rail{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ws-preview{display:grid;gap:8px;padding:10px;border:1px solid rgb(255 255 255 / .08);border-radius:12px;background:rgb(13 18 24 / .85);color:inherit;text-decoration:none}
+.ws-preview-frame{height:240px;overflow:hidden;border-radius:8px;background:#fff;pointer-events:none}
+.ws-preview-frame iframe{width:200%;height:480px;border:0;transform:scale(.5);transform-origin:top left;background:#fff}
+.ws-preview-open{font-size:.88rem;font-weight:650;color:var(--halo)}
+@media (hover:hover) and (pointer:fine){
+  .ws-preview:hover{border-color:var(--glow)}
+}

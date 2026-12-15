@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
-import { architectureOkKey, getArchitecture } from "../architecture/api"
+import { architectureRemembered, getArchitecture, rememberArchitecture } from "../architecture/api"
+import { developmentRemembered, getDevelopment } from "../development/api"
+import { getQa } from "../qa/api"
 import { getResearch, researchOkKey } from "../research/api"
 import { listProjects, STATUS, timeAgo, type Project, type ProjectStatus } from "./api"
 import "./ProjectBoard.css"
@@ -10,8 +12,8 @@ const TRACK = [
   { id: "AGT-01", note: "" },
   { id: "AGT-02", note: "" },
   { id: "AGT-03", note: "" },
-  { id: "AGT-04", note: "Post-MVP" },
-  { id: "AGT-05", note: "Post-MVP" },
+  { id: "AGT-04", note: "" },
+  { id: "AGT-05", note: "" },
 ] as const
 
 type Filter = "all" | "review" | "approved"
@@ -34,6 +36,8 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
   const [query, setQuery] = useState("")
   const [researchDone, setResearchDone] = useState<ReadonlySet<string>>(new Set())
   const [architectureDone, setArchitectureDone] = useState<ReadonlySet<string>>(new Set())
+  const [developmentDone, setDevelopmentDone] = useState<ReadonlySet<string>>(new Set())
+  const [qaDone, setQaDone] = useState<ReadonlySet<string>>(new Set())
 
   useEffect(() => {
     if (!shown) return
@@ -56,18 +60,33 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
         try {
           const { report } = await getResearch(project.id)
           const research = Boolean(report && localStorage.getItem(researchOkKey(report.id)) === "1")
-          if (!research) return { id: project.id, research: false, architecture: false }
+          if (!research) return { id: project.id, research: false, architecture: false, development: false, qa: false }
           const { document } = await getArchitecture(project.id)
-          const architecture = Boolean(document && localStorage.getItem(architectureOkKey(document.id)) === "1")
-          return { id: project.id, research, architecture }
+          if (!document) return { id: project.id, research, architecture: false, development: false, qa: false }
+          let development = false
+          let qa = false
+          try {
+            const { build } = await getDevelopment(project.id)
+            if (build?.architecture_document_id === document.id) rememberArchitecture(document.id)
+            development = Boolean(build?.status === "completed" && developmentRemembered(build.id))
+            if (development) {
+              const { review } = await getQa(project.id)
+              qa = review?.content.verdict === "aprobar"
+            }
+          } catch {
+            // The plan can still be confirmed in this browser if the build could not be read.
+          }
+          return { id: project.id, research, architecture: architectureRemembered(document.id), development, qa }
         } catch {
-          return { id: project.id, research: false, architecture: false }
+          return { id: project.id, research: false, architecture: false, development: false, qa: false }
         }
       }),
     ).then((rows) => {
       if (!alive) return
       setResearchDone(new Set(rows.filter((row) => row.research).map((row) => row.id)))
       setArchitectureDone(new Set(rows.filter((row) => row.architecture).map((row) => row.id)))
+      setDevelopmentDone(new Set(rows.filter((row) => row.development).map((row) => row.id)))
+      setQaDone(new Set(rows.filter((row) => row.qa).map((row) => row.id)))
     })
     return () => {
       alive = false
@@ -137,7 +156,7 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
             </div>
             <p className="board-mvp">
               <span className="board-dot board-dot--ok" aria-hidden="true" />
-              MVP: [AGT-01] Requisitos, [AGT-02] Investigación y [AGT-03] Arquitectura disponibles · [AGT-04]–[AGT-05] Post-MVP
+              MVP: [AGT-01] a [AGT-04] en el proyecto · [AGT-05] QA y seguridad, al aprobar el desarrollo
             </p>
             <label className="board-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -160,6 +179,8 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
               const approved = bucket(project.status) === "approved"
               const research = researchDone.has(project.id) ? "done" : step === "done" ? "active" : undefined
               const architecture = architectureDone.has(project.id) ? "done" : research === "done" ? "active" : undefined
+              const development = developmentDone.has(project.id) ? "done" : architecture === "done" ? "active" : undefined
+              const security = qaDone.has(project.id) ? "done" : development === "done" ? "active" : undefined
               return (
                 <article key={project.id} className="pcard">
                   <header className="pcard-top">
@@ -183,7 +204,15 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
                               ? architecture === "done"
                                 ? "is-done"
                                 : "is-active"
-                              : undefined
+                              : index === 3 && development
+                                ? development === "done"
+                                  ? "is-done"
+                                  : "is-active"
+                                : index === 4 && security
+                                  ? security === "done"
+                                    ? "is-done"
+                                    : "is-active"
+                                  : undefined
                       return (
                         <li key={agent.id} className={stateClass}>
                           <span className="track-bar" aria-hidden="true">
@@ -195,6 +224,10 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
                           {index === 1 && research === "active" && <span className="track-note">En curso</span>}
                           {index === 2 && architecture === "done" && <span className="track-note">Aprobado</span>}
                           {index === 2 && architecture === "active" && <span className="track-note">En curso</span>}
+                          {index === 3 && development === "done" && <span className="track-note">Aprobado</span>}
+                          {index === 3 && development === "active" && <span className="track-note">En curso</span>}
+                          {index === 4 && security === "done" && <span className="track-note">Aprobado</span>}
+                          {index === 4 && security === "active" && <span className="track-note">En curso</span>}
                           {agent.note && <span className="track-note">{agent.note}</span>}
                         </li>
                       )
