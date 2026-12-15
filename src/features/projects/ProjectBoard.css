@@ -21,7 +21,7 @@
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .board .proj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.board .pcard{gap:0;background:#0e141b;border:1px solid #222c35;border-radius:14px;padding:18px 18px 16px;min-height:248px;box-shadow:0 18px 40px -28px #000}
+.board .pcard{gap:0;background:rgb(13 18 24 / .85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgb(255 255 255 / .08);border-radius:14px;padding:18px 18px 16px;min-height:248px;box-shadow:0 18px 40px -28px #000}
 .board .pcard:hover{transform:none;border-color:#31404b}
 .board .pcard h2{margin-top:10px;font-size:1.45rem;font-stretch:100%;letter-spacing:-.03em}
 .board .pcard p{margin-top:6px;color:#8b989f;font-size:.92rem;line-height:1.45}
