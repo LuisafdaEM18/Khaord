@@ -5,13 +5,14 @@ import { refreshProfile } from "./features/auth/api"
 import { AuthScreens } from "./features/auth/AuthScreens"
 import { NuevoProyectoPage } from "./pages/NuevoProyectoPage"
 import { ProyectoPage } from "./pages/ProyectoPage"
+import { VistaPage } from "./pages/VistaPage"
 import { AgentesPage } from "./pages/AgentesPage"
 import { ProyectosPage } from "./pages/ProyectosPage"
 import { useSession } from "./shared/api/session"
 import { backView, noteView, VIEW_TITLES, viewFromHash, type ViewId } from "./shared/routing/views"
 
 /** Pages that need a signed-in user; without a session they send you to log in. */
-const PRIVATE = new Set<ViewId>(["proyectos", "nuevo-proyecto", "proyecto", "agentes"])
+const PRIVATE = new Set<ViewId>(["proyectos", "nuevo-proyecto", "proyecto", "vista", "agentes"])
 
 export function App() {
   const session = useSession()
@@ -65,6 +66,7 @@ export function App() {
       <AgentesPage hidden={view !== "agentes" || !session} />
       <NuevoProyectoPage hidden={view !== "nuevo-proyecto" || !session} />
       <ProyectoPage hidden={view !== "proyecto" || !session} />
+      <VistaPage hidden={view !== "vista" || !session} />
     </>
   )
 }

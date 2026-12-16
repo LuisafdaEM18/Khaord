@@ -1,0 +1,4 @@
+.vista-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.vista-note{margin:0;max-width:40rem}
+.vista-bar .btn:disabled{opacity:.45;cursor:not-allowed}
+.vista-frame{display:block;width:100%;height:calc(100svh - 188px);border:1px solid rgb(255 255 255 / .08);border-radius:12px;background:#fff}

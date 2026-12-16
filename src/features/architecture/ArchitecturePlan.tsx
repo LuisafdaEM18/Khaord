@@ -1,4 +1,5 @@
 import type { ArchitectureDocument as Document, ArchitectureEntity, ArchitectureRelation } from "./api"
+import { downloadPdf, fileSlug } from "../../shared/export/pdf"
 import { AgainNote } from "../../shared/ui/AgainNote"
 
 function relationsOf(entity: ArchitectureEntity): ArchitectureRelation[] {
@@ -11,6 +12,7 @@ function relationsOf(entity: ArchitectureEntity): ArchitectureRelation[] {
 const KIND: Record<string, string> = { relacional: "Relacional", "no relacional": "No relacional" }
 
 export function ArchitecturePlanView({
+  projectName,
   document,
   stale,
   onAgain,
@@ -19,6 +21,7 @@ export function ArchitecturePlanView({
   confirmed,
   busy,
 }: {
+  projectName: string
   document: Document | null
   stale: boolean
   onAgain: (note: string) => void
@@ -225,6 +228,43 @@ export function ArchitecturePlanView({
           </button>
         )}
         <AgainNote id="architecture-note" busy={busy} label="Diseñar de nuevo" onSubmit={onAgain} />
+        <button
+          className="btn btn--line btn--small"
+          type="button"
+          onClick={() =>
+            downloadPdf(`khaord-arquitectura-${fileSlug(projectName)}.pdf`, `${projectName} · Arquitectura`, [
+              { heading: "Resumen", lines: content.summary ? [content.summary] : [] },
+              {
+                heading: "Stack",
+                lines: stack.map((piece) => `${piece.name} · ${piece.role}. ${piece.reason}`),
+              },
+              {
+                heading: "Pantallas",
+                lines: screens.map((screen) => `${screen.name}: ${screen.purpose}`),
+              },
+              {
+                heading: "Base de datos",
+                lines: [
+                  database ? `${database.kind} ${database.engine}. ${database.reason}` : "",
+                  ...entities.map((entity) => {
+                    const fields = entity.fields?.map((field) => `${field.name} ${field.type}`).join(", ")
+                    return `${entity.name}: ${entity.purpose}${fields ? ` (${fields})` : ""}`
+                  }),
+                ].filter(Boolean),
+              },
+              {
+                heading: "API",
+                lines: endpoints.map((endpoint) => `${endpoint.method} ${endpoint.path} — ${endpoint.purpose}`),
+              },
+              {
+                heading: "Decisiones",
+                lines: decisions.map((decision) => `${decision.title}: ${decision.choice} ${decision.reason}`),
+              },
+            ])
+          }
+        >
+          Descargar PDF
+        </button>
       </div>
     </section>
   )

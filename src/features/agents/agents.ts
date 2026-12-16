@@ -158,11 +158,11 @@ export const AGENTS: Agent[] = [
     art: "qa",
     name: "QA & Seguridad",
     role: "QA & Security Agent",
-    status: "planned",
+    status: "available",
     description: "Prueba la app y revisa su seguridad antes de entregártela.",
     meta: ["Pruebas y auditoría"],
-    log: ["> Ejecutando pruebas...", "> Revisando vulnerabilidades...", "• Informe listo"],
-    model: "Ollama / Llama-3",
+    log: ["> Leyendo el código...", "> Comparando requisitos...", "• Informe listo"],
+    model: "Gemini / Flash",
     detail: {
       what:
         "Prueba la aplicación antes de entregártela: comprueba que cada requisito se cumpla y busca fallos y problemas de seguridad. Lo que falla vuelve a Desarrollo.",

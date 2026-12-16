@@ -7,6 +7,7 @@ export const VIEWS = [
   "proyectos",
   "nuevo-proyecto",
   "proyecto",
+  "vista",
   "agentes",
 ] as const
 
@@ -21,6 +22,7 @@ export const VIEW_TITLES: Record<ViewId, string> = {
   proyectos: "Mis proyectos · KHAORD",
   "nuevo-proyecto": "Nuevo proyecto · KHAORD",
   proyecto: "Proyecto · KHAORD",
+  vista: "Vista · KHAORD",
   agentes: "Los agentes · KHAORD",
 }
 
