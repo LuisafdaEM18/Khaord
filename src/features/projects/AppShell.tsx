@@ -54,6 +54,17 @@ export function AppShell({ current, children }: { current?: ShellCurrent; childr
         <div className="side-brand">
           <Mark href="#proyectos" />
           <span className="nav-version">v0.4.2-beta</span>
+          <button
+            type="button"
+            className="side-toggle"
+            aria-pressed={collapsed}
+            aria-label={collapsed ? "Mostrar menú" : "Guardar menú"}
+            onClick={toggleSidebar}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={collapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
+            </svg>
+          </button>
         </div>
         <a className="item" href="#proyectos" aria-current={current === "proyectos" ? "page" : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -87,22 +98,13 @@ export function AppShell({ current, children }: { current?: ShellCurrent; childr
           <span className="item-copy">
             <span className="item-label">Los agentes</span>
             <small>
-              {availableAgents}/{AGENTS.length} disponible
+              {availableAgents}/{AGENTS.length} {availableAgents === 1 ? "disponible" : "disponibles"}
             </small>
           </span>
           <span className="side-tip" aria-hidden="true">
-            Los agentes, {availableAgents}/{AGENTS.length} disponible
+            Los agentes, {availableAgents}/{AGENTS.length} {availableAgents === 1 ? "disponible" : "disponibles"}
           </span>
         </a>
-        <button type="button" className="side-toggle" aria-pressed={collapsed} onClick={toggleSidebar}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={collapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
-          </svg>
-          <span className="item-label">{collapsed ? "Mostrar menú" : "Guardar menú"}</span>
-          <span className="side-tip" aria-hidden="true">
-            {collapsed ? "Mostrar menú" : "Guardar menú"}
-          </span>
-        </button>
         <UserMenu name={name} email={session?.email ?? ""} collapsed={collapsed} />
       </aside>
       <main className="content">{children}</main>
@@ -157,6 +159,8 @@ function UserMenu({ name, email, collapsed }: { name: string; email: string; col
   }
 
   function signOut() {
+    setConfirming(false)
+    setOpen(false)
     clearSession()
     location.hash = "login"
   }

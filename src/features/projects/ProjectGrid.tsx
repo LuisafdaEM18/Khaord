@@ -181,6 +181,19 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
               const architecture = architectureDone.has(project.id) ? "done" : research === "done" ? "active" : undefined
               const development = developmentDone.has(project.id) ? "done" : architecture === "done" ? "active" : undefined
               const security = qaDone.has(project.id) ? "done" : development === "done" ? "active" : undefined
+              const nextLabel = security === "done"
+                ? "Ver entregable"
+                : security === "active"
+                  ? "Revisar seguridad"
+                  : development === "active"
+                    ? "Seguir en desarrollo"
+                    : architecture === "active"
+                      ? "Seguir en arquitectura"
+                      : research === "active"
+                        ? "Seguir en investigación"
+                        : approved
+                          ? "Continuar"
+                          : "Revisar requisitos"
               return (
                 <article key={project.id} className="pcard">
                   <header className="pcard-top">
@@ -235,8 +248,8 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
                   </ol>
                   <footer className="pcard-foot">
                     <span>Actualizado {timeAgo(project.updated_at)}</span>
-                    <a className={approved ? "deliver" : "review-link"} href={`#proyecto/${project.id}`}>
-                      {approved ? "Ver entregable" : "Revisar requisitos"}{" "}
+                    <a className={nextLabel === "Revisar requisitos" ? "review-link" : "deliver"} href={`#proyecto/${project.id}`}>
+                      {nextLabel}{" "}
                       <span className="arr" aria-hidden="true">
                         →
                       </span>

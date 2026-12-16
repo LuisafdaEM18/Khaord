@@ -33,7 +33,9 @@ export function AgentNet() {
         <div>
           <h1 id="agentes-title">Los agentes</h1>
           <p className="muted">
-            {available} disponible ahora, {AGENTS.length - available} después del MVP. Toca un nodo para ver su rol.
+            {available === AGENTS.length
+              ? "Los cinco están disponibles. Toca un nodo para ver su rol."
+              : `${available} ${available === 1 ? "disponible" : "disponibles"} ahora, ${AGENTS.length - available} después del MVP. Toca un nodo para ver su rol.`}
           </p>
         </div>
       </div>

@@ -209,6 +209,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
     setArchitectureOk(false)
     setPlanLoaded(false)
     setPicked(null)
+    setQa(null)
     setLog([])
     researchStarted.current = null
     void load()
@@ -234,7 +235,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
   }, [build])
 
   useEffect(() => {
-    if (!developmentOk) return
+    if (!developmentOk && !build?.plan.revise) return
     let alive = true
     void getQa(project.id)
       .then((current) => alive && setQa(current.review))
@@ -242,7 +243,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
     return () => {
       alive = false
     }
-  }, [developmentOk, project.id])
+  }, [developmentOk, build?.plan.revise, project.id])
 
   useEffect(() => {
     if (!researchOk) return
@@ -710,6 +711,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
                     note("preferencias de desarrollo guardadas", "g")
                   }}
                 />
+                {build?.plan.revise && qa && qa.content.verdict !== "aprobar" && <QaFixes review={qa} />}
                 <div className="ws-brief-actions">
                   <button className="btn btn--primary btn--small" type="button" onClick={() => void program()} disabled={!briefReady || build?.status === "running"}>
                     {build?.status === "running" ? "Programando las vistas…" : build ? "Programar de nuevo" : "Programar las vistas"}
@@ -721,19 +723,18 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
                   )}
                   {build?.status === "completed" && developmentOk && <span className="ok-tag">Desarrollo confirmado</span>}
                   {build?.status === "completed" && (
+                    <a className="btn btn--line btn--small" href={`#vista/${project.id}`}>
+                      Abrir la vista
+                    </a>
+                  )}
+                  {build?.status === "completed" && (
                     <button className="btn btn--line btn--small" type="button" onClick={exportCode} disabled={exporting}>
                       {exporting ? "Descargando…" : "Descargar el código"}
                     </button>
                   )}
                 </div>
                 {exportError && <p className="form-error">{exportError}</p>}
-                {build?.status === "running" && (
-                  <p className="muted">
-                    {build.plan.revise
-                      ? "Corrige los hallazgos de QA y deja igual lo que ya cumplía. La consola anota cada archivo."
-                      : "La consola de la derecha anota cada archivo. Puede tardar varios minutos."}
-                  </p>
-                )}
+                {build?.status === "running" && <BuildProgress build={build} />}
                 {build?.status === "failed" && build.error_message && <p className="form-error">{build.error_message}</p>}
               </>
             )}
@@ -773,6 +774,58 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
         </div>
       </div>
     </>
+  )
+}
+
+const CHECK: Record<string, string> = { parcial: "Parcial", "no cumple": "No cumple" }
+const SEVERITY: Record<string, string> = { alta: "Alta", media: "Media", baja: "Baja" }
+
+/** Files written so far, against the plan the agent just made. */
+function BuildProgress({ build }: { build: CodeBuild }) {
+  const planned = build.plan.files?.length ?? 0
+  const written = planned > 0 ? Math.min(build.files.length, planned) : build.files.length
+  return (
+    <div>
+      <p className="ws-progress" role="status">
+        {planned > 0 ? `${written} de ${planned} archivos` : "Armando el plano de archivos…"}
+      </p>
+      {build.files.length > 0 && (
+        <ul className="ws-fix">
+          {build.files.map((file) => (
+            <li key={file.path} className="mono">
+              {file.path}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** The checks and findings QA sent back, shown while development corrects them. */
+function QaFixes({ review }: { review: QaReview }) {
+  const checks = (review.content.checks ?? []).filter((check) => check.status !== "cumple")
+  const findings = review.content.findings ?? []
+  if (checks.length === 0 && findings.length === 0) return null
+  return (
+    <div className="ws-block">
+      <h3>Lo que pidió QA</h3>
+      <ul className="ws-fix">
+        {checks.map((check) => (
+          <li key={`${check.requirement}-${check.note}`}>
+            <strong>{check.requirement}</strong> {CHECK[check.status] ?? check.status}
+            {check.note ? `. ${check.note}` : ""}
+          </li>
+        ))}
+        {findings.map((finding) => (
+          <li key={`${finding.where}-${finding.title}`}>
+            <strong>{finding.title}</strong> {SEVERITY[finding.severity] ?? finding.severity}
+            {finding.where ? ` · ${finding.where}` : ""}
+            {finding.detail ? `. ${finding.detail}` : ""}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

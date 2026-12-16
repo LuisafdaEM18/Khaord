@@ -103,6 +103,10 @@
 }
 .ws-picks button[aria-pressed="true"]{color:var(--ink);border-color:var(--glow);background:color-mix(in srgb,var(--glow) 16%,transparent)}
 .ws-brief-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ws-progress{margin:4px 0 0;color:var(--ink);font-size:.95rem}
+.ws-fix{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.ws-fix li{color:var(--muted);font-size:.86rem;line-height:1.45}
+.ws-fix strong{color:var(--ink);font-weight:650}
 .ws-brief .btn:disabled,.ws-brief-actions .btn:disabled{opacity:.45;cursor:not-allowed}
 .ws-brief-saved{color:var(--ok);font-size:.9rem}
 .ws-rail{display:flex;flex-direction:column;gap:12px;min-width:0}
