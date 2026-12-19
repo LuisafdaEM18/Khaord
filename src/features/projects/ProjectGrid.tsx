@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
-import { architectureRemembered, getArchitecture, rememberArchitecture } from "../architecture/api"
-import { developmentRemembered, getDevelopment } from "../development/api"
+import { getArchitecture } from "../architecture/api"
+import { getDevelopment } from "../development/api"
 import { getQa } from "../qa/api"
-import { getResearch, researchOkKey } from "../research/api"
+import { getResearch } from "../research/api"
 import { listProjects, STATUS, timeAgo, type Project, type ProjectStatus } from "./api"
 import "./ProjectBoard.css"
 
@@ -59,24 +59,25 @@ export function ProjectGrid({ shown }: { shown: boolean }) {
       approved.map(async (project) => {
         try {
           const { report } = await getResearch(project.id)
-          const research = Boolean(report && localStorage.getItem(researchOkKey(report.id)) === "1")
+          // Each step counts once the server has saved its confirmation (`approved_at`).
+          const research = Boolean(report?.approved_at)
           if (!research) return { id: project.id, research: false, architecture: false, development: false, qa: false }
           const { document } = await getArchitecture(project.id)
-          if (!document) return { id: project.id, research, architecture: false, development: false, qa: false }
+          const architecture = Boolean(document?.approved_at)
+          if (!architecture) return { id: project.id, research, architecture: false, development: false, qa: false }
           let development = false
           let qa = false
           try {
             const { build } = await getDevelopment(project.id)
-            if (build?.architecture_document_id === document.id) rememberArchitecture(document.id)
-            development = Boolean(build?.status === "completed" && developmentRemembered(build.id))
+            development = Boolean(build?.status === "completed" && build.approved_at)
             if (development) {
               const { review } = await getQa(project.id)
               qa = review?.content.verdict === "aprobar"
             }
           } catch {
-            // The plan can still be confirmed in this browser if the build could not be read.
+            // The research and the plan still count if the build could not be read.
           }
-          return { id: project.id, research, architecture: architectureRemembered(document.id), development, qa }
+          return { id: project.id, research, architecture, development, qa }
         } catch {
           return { id: project.id, research: false, architecture: false, development: false, qa: false }
         }

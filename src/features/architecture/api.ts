@@ -30,20 +30,16 @@ export type ArchitectureDocument = {
   research_report_id: string | null
   content: ArchitectureContent
   created_at: string
+  /** Set by the server when the person confirms the plan; the development agent needs it. */
+  approved_at: string | null
 }
 
 export type ArchitectureState = { document: ArchitectureDocument | null }
 
-export const architectureOkKey = (documentId: string) => `khaord.architecture-ok.${documentId}`
-
-export const architectureRemembered = (documentId: string) => localStorage.getItem(architectureOkKey(documentId)) === "1"
-
-/** The confirmation stays in this browser, on this version of the plan. */
-export function rememberArchitecture(documentId: string) {
-  localStorage.setItem(architectureOkKey(documentId), "1")
-}
-
 export const getArchitecture = (projectId: string) => api<ArchitectureState>(`/projects/${projectId}/architecture`)
+
+export const approveArchitecture = (projectId: string) =>
+  api<ArchitectureState>(`/projects/${projectId}/architecture/approve`, { method: "POST" })
 
 export const startArchitecture = (projectId: string, note = "") =>
   api<ArchitectureState>(`/projects/${projectId}/architecture`, { method: "POST", body: { note } })

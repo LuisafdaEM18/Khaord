@@ -23,19 +23,17 @@ import { DevelopmentBrief } from "../development/DevelopmentBrief"
 import { briefNote, readBrief } from "../development/brief"
 import { BuildPreview } from "../development/BuildPreview"
 import {
-  developmentRemembered,
+  approveDevelopment,
   downloadDevelopment,
   getDevelopment,
-  rememberDevelopment,
   startDevelopment,
   type CodeBuild,
 } from "../development/api"
-import { getResearch, researchOkKey, startResearch, type ResearchReport } from "../research/api"
+import { approveResearch, getResearch, startResearch, type ResearchReport } from "../research/api"
 import { ResearchReportView } from "../research/ResearchReport"
 import {
-  architectureRemembered,
+  approveArchitecture,
   getArchitecture,
-  rememberArchitecture,
   startArchitecture,
   type ArchitectureDocument,
 } from "../architecture/api"
@@ -98,6 +96,7 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
   const [buildRun, setBuildRun] = useState(0)
   const started = useRef<string | null>(null)
   const researchStarted = useRef<string | null>(null)
+  const confirming = useRef(false)
 
   const note = useCallback((text: string, tone: LogLine["tone"] = "") => {
     setLog((lines) => [...lines.slice(-30), { time: clock(), tone, text }])
@@ -215,23 +214,17 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
     void load()
   }, [load])
 
+  // Each confirmation is saved on the server (`approved_at`), so it is the same on any browser.
   useEffect(() => {
-    setResearchOk(Boolean(report && localStorage.getItem(researchOkKey(report.id)) === "1"))
+    setResearchOk(Boolean(report?.approved_at))
   }, [report])
 
   useEffect(() => {
-    if (!plan) {
-      setArchitectureOk(false)
-      return
-    }
-    // A build already written from this plan is the saved confirmation: the flag used to live
-    // only in this browser, so another visit asked for approval again.
-    if (build?.architecture_document_id === plan.id) rememberArchitecture(plan.id)
-    setArchitectureOk(architectureRemembered(plan.id))
-  }, [plan, build])
+    setArchitectureOk(Boolean(plan?.approved_at))
+  }, [plan])
 
   useEffect(() => {
-    setDevelopmentOk(Boolean(build?.status === "completed" && developmentRemembered(build.id)))
+    setDevelopmentOk(Boolean(build?.status === "completed" && build.approved_at))
   }, [build])
 
   useEffect(() => {
@@ -363,28 +356,57 @@ export function ProjectWorkspace({ project, actions }: { project: WorkspaceProje
         ? "investigacion"
         : "requisitos"
 
+  /** Save a confirmation on the server; the next step only opens once it is stored. */
+  async function confirm<T>(call: () => Promise<T>, done: (saved: T) => void, what: string, message: string) {
+    if (confirming.current) return
+    confirming.current = true
+    try {
+      done(await call())
+      note(message, "g")
+    } catch (error) {
+      note(`error: ${error instanceof Error ? error.message : `No pudimos guardar la confirmación de ${what}.`}`, "a")
+    } finally {
+      confirming.current = false
+    }
+  }
+
   function confirmResearch() {
     if (!report) return
-    localStorage.setItem(researchOkKey(report.id), "1")
-    setResearchOk(true)
-    setPicked("arquitectura")
-    note("investigación confirmada", "g")
+    void confirm(
+      () => approveResearch(project.id),
+      ({ report: saved }) => {
+        setReport(saved)
+        setPicked("arquitectura")
+      },
+      "investigación",
+      "investigación confirmada",
+    )
   }
 
   function confirmArchitecture() {
     if (!plan) return
-    rememberArchitecture(plan.id)
-    setArchitectureOk(true)
-    setPicked("desarrollo")
-    note("arquitectura confirmada", "g")
+    void confirm(
+      () => approveArchitecture(project.id),
+      ({ document: saved }) => {
+        setPlan(saved)
+        setPicked("desarrollo")
+      },
+      "arquitectura",
+      "arquitectura confirmada",
+    )
   }
 
   function confirmDevelopment() {
     if (!build || build.status !== "completed") return
-    rememberDevelopment(build.id)
-    setDevelopmentOk(true)
-    setPicked("qa")
-    note("desarrollo confirmado", "g")
+    void confirm(
+      () => approveDevelopment(project.id),
+      ({ build: saved }) => {
+        setBuild(saved)
+        setPicked("qa")
+      },
+      "desarrollo",
+      "desarrollo confirmado",
+    )
   }
 
   async function correctCode() {
