@@ -21,13 +21,16 @@ export type ResearchReport = {
   sources: ResearchSource[]
   searched_web: boolean
   created_at: string
+  /** Set by the server when the person confirms the report; the architecture needs it. */
+  approved_at: string | null
 }
 
 export type ResearchState = { report: ResearchReport | null }
 
-export const researchOkKey = (reportId: string) => `khaord.research-ok.${reportId}`
-
 export const getResearch = (projectId: string) => api<ResearchState>(`/projects/${projectId}/research`)
+
+export const approveResearch = (projectId: string) =>
+  api<ResearchState>(`/projects/${projectId}/research/approve`, { method: "POST" })
 
 export const startResearch = (projectId: string, note = "") =>
   api<ResearchState>(`/projects/${projectId}/research`, { method: "POST", body: { note } })

@@ -20,19 +20,16 @@ export type CodeBuild = {
   files: CodeFile[]
   error_message: string | null
   finished_at: string | null
+  /** Set by the server when the person confirms the finished code. */
+  approved_at: string | null
 }
 
 export type DevelopmentState = { build: CodeBuild | null }
 
-export const developmentOkKey = (buildId: string) => `khaord.development-ok.${buildId}`
-
-export const developmentRemembered = (buildId: string) => localStorage.getItem(developmentOkKey(buildId)) === "1"
-
-export function rememberDevelopment(buildId: string) {
-  localStorage.setItem(developmentOkKey(buildId), "1")
-}
-
 export const getDevelopment = (projectId: string) => api<DevelopmentState>(`/projects/${projectId}/development`)
+
+export const approveDevelopment = (projectId: string) =>
+  api<DevelopmentState>(`/projects/${projectId}/development/approve`, { method: "POST" })
 
 export const startDevelopment = (projectId: string, note: string, revise = false) =>
   api<DevelopmentState>(`/projects/${projectId}/development`, { method: "POST", body: { note, revise } })
